@@ -69,6 +69,15 @@ const DRAWINGS = {
 };
 export const hasDrawing = (itemId) => itemId in DRAWINGS;
 
+// Which colour background goes with an ingredient. Each is that ingredient, or one of the same
+// colour, blurred: see scripts/make-fields.mjs. Anything not listed is haldi yellow.
+const FIELDS = {
+  paneer: "paneer", tofu: "tofu", onion: "onion", tomato: "tomato", tomatoes: "tomato", lamb: "tomato",
+  spinach: "leaf", kale: "leaf", peas: "leaf", chilli: "leaf", cauliflower: "leaf",
+  milk: "steel", yogurt: "steel", rice: "steel", "brown-rice": "steel",
+};
+export const fieldClass = (itemId) => `field--${FIELDS[DRAWINGS[itemId]] ?? "haldi"}`;
+
 // White foods need a firmer edge to be seen on a white screen.
 const PALE = new Set(["rice", "milk", "yogurt", "paneer", "tofu"]);
 

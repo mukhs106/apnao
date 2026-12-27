@@ -1,6 +1,6 @@
 # Apnao design direction
 
-The website (`src/site.css`) and the app demo (`demo/styles.css`) are built to this. Screens of the build are in `built/`. `round-1/` and `round-2/` are earlier boards, kept for history: the build has less colour and a softer gradient than either.
+The website (`src/site.css`) and the app demo (`demo/styles.css`) are built to this. Screens of the build are in `built/`. `round-1/` and `round-2/` are earlier boards, and `round-3/` holds the grain tests.
 
 ## Idea
 
@@ -13,7 +13,7 @@ The recipe you grew up with, as it was handed to you, with your change on top an
 The page should feel relaxed first, playful second.
 
 - One photo, one colour field, one short line per view.
-- Most of any screen is white. If a view has no change to show, it has no gradient.
+- One field per app screen, beside white. On the website, a photo or a white half breaks up the coloured sections.
 - Leave generous empty space around every shape and number.
 - If a view needs more text, move it down the page or onto its own screen.
 
@@ -23,19 +23,25 @@ The page should feel relaxed first, playful second.
 |---|---|---|
 | Paper | `#FFFFFF` | Page background |
 | Black | `#111111` | All text, buttons, selected states, the phone's body |
-| Cream | `#FFF4E0` | The original recipe. Also the welcome screen and the waitlist |
-| Turmeric | `#FFE3A6` | Your change, flat: the ingredient line, the step in the full method |
-| Coral | `#F9AE9B` | Only as the glow inside the gradient |
+| Cream | `#FFF0D2` | The original: "As it is" and unchanged cooking steps |
+| Haldi | `#FFC64F` | Paneer, and anything golden. Website hero |
+| Steel | `#AED8F3` | Tofu, milk, yogurt and rice. Profile and waitlist |
+| Pyaaz | `#F7ABC9` | Onion. Welcome, and behind the phone on the website |
+| Palak | `#D3E88F` | Leaves and peas |
+| Tamatar | `#F99B7C` | Tomato and meat. Never a button, never a warning |
 
-Secondary text is `#6B6B6B`, on white only. Control backgrounds are `#F1F1F1`. Other colours come from the food itself. No dark green and no strong red.
+Secondary text is `#6B6B6B`, on white only. Control backgrounds are `#F1F1F1`. No dark green and no strong red.
 
-## The gradient
+## Fields: colour comes from the ingredient
 
-It has one meaning: **this is your change.** It appears behind the swap's number, on the step the swap adds, and nowhere else. On the website that is one section, and only while a swap is chosen. "As it is" is flat cream.
+A field is a coloured background. Each is **one flat colour with one ingredient melting into it**: the drawing, blown up, blurred, then sprayed into grain. An onion leaves soft pink rings, a leaf leaves its veins.
 
-- Turmeric with one coral glow from the bottom right corner. The fade is long, with no visible edge.
-- Grain sits only in the glow and fades out with it. The turmeric stays clean, so text is easy to read.
-- Built as `.change` and `.is-changed` in both stylesheets, with `grain.webp` as the texture. Keep the two copies the same.
+- One ingredient per field. Never two glows from different corners.
+- The ingredient enters from one edge or corner. The rest stays flat, and that is where the headline goes.
+- In a recipe, the field follows your swap: paneer is yellow, tofu blue, palak green. The recipe as written is always flat cream.
+- A cut drawing never sits on a blur of its own colour, or it disappears.
+- The grain is "spray": every pixel is taken from a random point nearby, so edges break into loose grains and flat areas stay clean. Film, brushed and mottled grain were tried and dropped (`round-3/grain-tests.png`).
+- `npm run fields` makes them all from the drawings. Run it after replacing a drawing, and the backgrounds follow. The recipe for each is in `scripts/make-fields.mjs`.
 
 ## Clarity
 
@@ -65,7 +71,7 @@ It has one meaning: **this is your change.** It appears behind the swap's number
 
 ## Meaning
 
-- The gradient marks your change. The original stays cream or white, and is never shown as the worse choice.
+- In a recipe, colour marks your change. The original stays cream, and is never shown as the worse choice.
 - Always show the cost with the gain: extra time and any allergen it adds.
 - Protein and time figures come from the demo's engine and are labelled as estimates.
 

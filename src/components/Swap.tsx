@@ -9,21 +9,21 @@ const OPTIONS = [
   { id: "paneer", label: "Paneer", protein: 25, change: "9 g more, 3 minutes longer. Adds dairy.", drawing: "paneer" },
 ] as const;
 const PLAIN = OPTIONS[0];
-const PANEER = OPTIONS[2];
+const TOFU = OPTIONS[1];
 
 export function Swap() {
   const [option, setOption] = useState<(typeof OPTIONS)[number]>(PLAIN);
   const [chosen, setChosen] = useState(false);
   const numberRef = useRef<HTMLParagraphElement>(null);
 
-  // The first time the number is fully in view, it rolls to the paneer version to show what the buttons do.
+  // The first time the number is fully in view, it rolls to the tofu version to show what the buttons do.
   useEffect(() => {
     if (chosen) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry?.isIntersecting) return;
         observer.disconnect();
-        setOption(PANEER);
+        setOption(TOFU);
       },
       { threshold: 1, rootMargin: "0px 0px -15% 0px" },
     );
@@ -32,7 +32,7 @@ export function Swap() {
   }, [chosen]);
 
   return (
-    <section className={`swap change${option === PLAIN ? "" : " is-changed"}`} aria-labelledby="swap-title">
+    <section className={`swap swap--${option.id}`} aria-labelledby="swap-title">
       <div className="wrap swap__inner">
         <h2 id="swap-title">Your chana masala</h2>
         <fieldset className="choices">

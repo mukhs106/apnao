@@ -8,8 +8,8 @@ const STEPS = [
 
 export function HowItWorks() {
   return (
-    <section className="how wrap" id="how-it-works" aria-labelledby="how-title">
-      <div>
+    <section className="how" id="how-it-works" aria-labelledby="how-title">
+      <div className="how__text">
         <h2 className="visually-hidden" id="how-title">How it works</h2>
         <ol className="steps">
           {STEPS.map((step) => (
@@ -21,7 +21,8 @@ export function HowItWorks() {
         </ol>
         <a className="text-link" href={DEMO_URL}>Try the demo</a>
       </div>
-      <div className="phone">
+      <div className="how__phone">
+        <div className="phone">
         <img
           src={screenshot("demo-preview.webp")}
           alt="The Apnao demo showing what changes when you add paneer to chana masala"
@@ -29,6 +30,7 @@ export function HowItWorks() {
           height={1696}
           loading="lazy"
         />
+        </div>
       </div>
     </section>
   );

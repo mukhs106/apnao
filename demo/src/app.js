@@ -8,7 +8,7 @@ import {
 import { saveVersion, saveFavorite, findFavorite, splitRecords, againFrom } from "./batches.js";
 import { qty, NUTRIENT_LABEL, esc, date } from "./format.js";
 import { load, save, storageMode } from "./store.js";
-import { photo, dishPhoto, DISH_PHOTOS, DISH_CREDITS, PHOTO_CREDIT, ingredientAvatar, drawing, hasDrawing } from "./images.js";
+import { photo, dishPhoto, DISH_PHOTOS, DISH_CREDITS, PHOTO_CREDIT, ingredientAvatar, drawing, hasDrawing, fieldClass } from "./images.js";
 
 // ------------------------------------------------------------ checkpoints (desktop journey selector)
 // Each checkpoint is a starting point for the same app. Hash links from earlier
@@ -522,7 +522,7 @@ function ingredientList(derived) {
         l.scaling === "taste" && derived.factor !== 1 ? "scaled; adjust to taste" : null,
         l.scaling === "pan" && derived.factor > 1 ? "for the pan; a wider pan may need less" : null].filter(Boolean);
       const yours = l.addedBy || l.changedBy.length;
-      return `<li class="ing${yours ? " ing--yours" : ""}"><span class="ing__qty">${esc(qty(e.qty, e.unit))}</span><span class="ing__name">${esc(upperFirst(entryName(e)))}${yours ? `<span class="visually-hidden"> (your change)</span>` : ""}${notes.length ? `<span class="ing__note">${esc(notes.join("; "))}</span>` : ""}</span>${yours ? drawing(e.itemId) : ""}</li>`;
+      return `<li class="ing${yours ? ` ing--yours ${fieldClass(e.itemId)}` : ""}"><span class="ing__qty">${esc(qty(e.qty, e.unit))}</span><span class="ing__name">${esc(upperFirst(entryName(e)))}${yours ? `<span class="visually-hidden"> (your change)</span>` : ""}${notes.length ? `<span class="ing__note">${esc(notes.join("; "))}</span>` : ""}</span>${yours ? drawing(e.itemId) : ""}</li>`;
     }).join("");
   };
   const list = (ls) => `<ul class="ingredients">${ls.map(row).join("")}</ul>`;
@@ -700,7 +700,7 @@ function homePanel(it) {
   return `<button type="button" class="lead" data-action="openLead" data-args="[]" aria-label="${esc(`${it.recipe.title}: ${helps ? d.text : `${m.num} ${m.unit}`} ${line}. Open recipe`)}">
     ${p ? `<span class="lead__photo" data-initial="${ini(it.recipe.title)}">${photo({ ...p, alt: "" }, { eager: true })}</span>` : ""}
     ${info?.item ? drawing(info.item, "lead__cut") : ""}
-    <span class="lead__panel change${info ? " is-changed" : ""}">
+    <span class="lead__panel change${info ? ` is-changed ${fieldClass(info.item)}` : ""}">
       <span class="lead__dish">${esc(upperFirst(dish))}</span>
       ${bigNumber(helps ? d.num : m.num, m.unit)}
       <span class="lead__foot"><span>${esc(line)}</span><span class="round" aria-hidden="true">${icon("next")}</span></span>
@@ -711,7 +711,7 @@ function homePanel(it) {
 // ------------------------------------------------------------ Search
 
 /** Four ingredients most kitchens have, as a way in without typing. */
-const PANTRY = [["fresh-tomatoes", "Tomato", "tomato"], ["onion", "Onion", "onion"], ["spinach-fresh", "Palak", "palak"], ["chickpeas", "Chana", "chana"]];
+const PANTRY = [["fresh-tomatoes", "Tomato", "tomato", "tile-tomato"], ["onion", "Onion", "onion", "tile-onion"], ["spinach-fresh", "Palak", "palak", "tile-leaf"], ["chickpeas", "Chana", "chana", "tile-chana"]];
 
 function screenSearch(e) {
   const q = e.query ?? "";
@@ -726,7 +726,7 @@ function screenSearch(e) {
     ${results
       ? results.length ? `<ul class="rows">${results.map(recipeRow).join("")}</ul>`
         : `<section class="empty"><h2 class="h2">No dishes with “${esc(q.trim())}” yet</h2>${btn(`See all ${PUBLISHED.length} recipes`, "allRecipes", { kind: "primary" })}</section>`
-      : `<ul class="pantry">${PANTRY.map(([id, name, term]) => `<li><button type="button" class="pantry__tile" data-action="searchFor" data-args="${args([term])}">${drawing(id)}<span>${name}</span></button></li>`).join("")}</ul>
+      : `<ul class="pantry">${PANTRY.map(([id, name, term, tile]) => `<li><button type="button" class="pantry__tile ${tile}" data-action="searchFor" data-args="${args([term])}">${drawing(id)}<span>${name}</span></button></li>`).join("")}</ul>
       <ul class="group part">${linkRow("All recipes", "allRecipes", String(PUBLISHED.length))}</ul>`}
   </div>`;
 }
@@ -840,7 +840,7 @@ function screenRecipe(e) {
     ${options.length ? `<div class="switch" role="group" aria-label="Choose a version">${seg("As it is", null, isOriginal)}${(at || isOriginal ? options : options.slice(0, 1)).map((o) => seg(o.label, o.option, o === at)).join("")}${at || isOriginal ? "" : `<button type="button" class="switch__btn" data-action="swaps" data-args="[]" aria-pressed="true">Yours</button>`}</div>` : ""}
     ${avoid().length ? flagCallout(derived) : ""}
   </div>
-  <section class="panel change${c ? " is-changed" : ""}" id="panel" tabindex="-1" aria-label="${esc(derived.label)}">
+  <section class="panel change${c ? ` is-changed ${fieldClass(item)}` : ""}" id="panel" tabindex="-1" aria-label="${esc(derived.label)}">
     <p class="panel__num">${bigNumber(m.num, m.unit)}</p>
     <p class="panel__line">${esc(upperFirst(m.words))}</p>
     ${[[d?.words, time].filter(Boolean).join(", "), ...allergy].filter(Boolean).map((x) => `<p class="panel__line">${esc(upperFirst(x))}</p>`).join("")}
@@ -959,7 +959,7 @@ function screenSwaps(t) {
         // more, removing one makes a new version, so it opens a preview first.
         const only = inUse.length === 1;
         const act = only ? `data-action="revertOriginal" data-args="[]"` : `data-action="preview" data-args="${args([{ kind: "remove", id: u.id }])}"`;
-        return `<li class="applied__row">${ingredientAvatar(ing.id, ing.name)}<span class="applied__name">${esc(u.title ?? u.name)}</span>
+        return `<li class="applied__row ${fieldClass(ing.id)}">${ingredientAvatar(ing.id, ing.name)}<span class="applied__name">${esc(u.title ?? u.name)}</span>
           <button type="button" class="btn btn--secondary btn--sm btn--with-icon" ${act} aria-label="${esc(only ? `Undo ${lowerFirst(u.title ?? u.name)} and go back to the original` : u.aria)}">${icon("minus")}<span>${only ? "Undo" : "Remove"}</span></button></li>`;
       }).join("")}</ul>
 </section>` : ""}
@@ -1158,7 +1158,7 @@ function screenCook(t) {
   const cut = text.search(/[.!?] (?=[A-Z])/);
   const head = cut > 0 ? text.slice(0, cut + 1) : text;
   const item = step ? (step.added ? getSwap(step.added === true ? step.changedBy[0] : step.added)?.add?.[0]?.item : null) ?? stepItem(head) ?? stepItem(text) : null;
-  return `<div class="cook change${yours ? " is-changed" : ""}">
+  return `<div class="cook change${yours ? ` is-changed ${fieldClass(item)}` : ""}">
     ${topRow}
     <div class="cook__progress" role="progressbar" aria-label="Steps" aria-valuemin="1" aria-valuemax="${pages.length}" aria-valuenow="${i + 1}">${pages.map((_, k) => `<span class="${k <= i ? "is-on" : ""}"></span>`).join("")}</div>
     <div class="cook__pic">${item ? drawing(item) : ""}</div>
@@ -1226,7 +1226,7 @@ function screenSaved() {
   const list = [...savedList()].sort((a, b) => (b.updatedAt ?? b.savedAt).localeCompare(a.updatedAt ?? a.savedAt));
   return `<div class="screen screen--root">
     <h1 class="h1" tabindex="-1">Saved</h1>
-    ${list.length ? `<ul class="cards">${list.map((f) => {
+    ${list.length ? `<ul class="cards cards--wall">${list.map((f) => {
         const r = getRecipe(f.recipeId);
         const st = { portions: f.portions, applied: f.applied ?? [], versionKey: f.versionKey ?? null };
         const c = r && (st.applied.length || st.versionKey) ? compare(r, { portions: f.portions, applied: [], versionKey: null }, { kind: "state", applied: st.applied, versionKey: st.versionKey }) : null;
@@ -1378,14 +1378,13 @@ function screenPrefs() {
 function screenProfile() {
   const hist = allHistory();
   const initial = state.name ? esc(state.name.charAt(0).toUpperCase()) : icon("user");
-  return `<div class="screen screen--root profile">
-    <h1 class="h1" tabindex="-1">${state.name ? `Hi, ${esc(state.name)}` : "Hi"}</h1>
-
+  return `<div class="hello">${drawing("green-chili", "hello__cut")}<h1 class="h1" tabindex="-1">${state.name ? `Hi, ${esc(state.name)}` : "Hi"}</h1></div>
+  <div class="screen screen--root profile">
     <div class="me">
       <span class="me__avatar" aria-hidden="true">${initial}</span>
       ${nameEditing
         ? `<div class="me__edit"><label class="visually-hidden" for="profile-name">Your name</label><input id="profile-name" class="field" type="text" maxlength="24" autocomplete="given-name" placeholder="Your name" value="${esc(state.name)}" data-input="name">${btn("Save", "saveName", { kind: "secondary" })}</div>`
-        : `<div class="me__text"><span class="me__name">${state.name ? esc(state.name) : "Add your name"}</span><span class="row__meta">Saved on this device</span></div>
+        : `<div class="me__text"><span class="me__name">${state.name ? "Your name" : "Add your name"}</span><span class="row__meta">Saved on this device</span></div>
            <button type="button" class="btn btn--link" id="name-edit" data-action="editName" data-args="[]">${state.name ? "Edit" : "Add"}</button>`}
     </div>
 
@@ -1471,7 +1470,7 @@ function changeDemo() {
   return `<div class="swapdemo">
     <span class="swapdemo__photo" data-initial="${ini(recipe.title)}">${photo({ ...dishPhoto(recipe.id), alt: "Chana masala" }, { eager: true })}</span>
     ${drawing("paneer", "swapdemo__cut")}
-    <div class="swapdemo__panel change is-changed">${bigNumber(`+${Math.round(gainOf(c, "protein"))}`, "g")}
+    <div class="swapdemo__panel change is-changed ${fieldClass("paneer")}">${bigNumber(`+${Math.round(gainOf(c, "protein"))}`, "g")}
       <p>protein a serving, if you add paneer to your chana masala. It takes ${dm} minutes longer.</p></div>
   </div>`;
 }

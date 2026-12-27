@@ -4,8 +4,8 @@ import { cut } from "../lib/paths";
 import { cleanEmail, isEmail, joinWaitlist } from "../lib/waitlist";
 
 const COOLDOWN_MS = 5000;
-/** Placed around the form, in this order: top left, top right, bottom left, bottom right. */
-const DRAWINGS = ["tomato", "spinach", "chickpeas", "onion"];
+/** Placed around the form, in this order: top left, bottom right, bottom left. The blurred leaf fills the top right. */
+const DRAWINGS = ["tomato", "onion", "chickpeas"];
 type Status = "idle" | "sending" | "invalid" | "failed" | "joined";
 
 export function Waitlist() {

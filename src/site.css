@@ -2,8 +2,12 @@
 :root {
   --paper: #fff;
   --ink: #111;
-  --cream: #fff4e0;
-  --turmeric: #ffe3a6;
+  --cream: #fff0d2;
+  /* Each section takes its colour from one ingredient, blown up, blurred and sprayed into grain.
+     The images are made by scripts/make-fields.mjs. */
+  --haldi: #ffc64f;
+  --pink: #f7abc9;
+  --steel: #aed8f3;
   --muted: #6b6b6b;
 
   --title: "Clash Display", "Arial Black", system-ui, sans-serif;
@@ -80,26 +84,13 @@ main:focus { outline: none; }
 .button:focus-visible { border-radius: var(--pill); }
 .button:disabled { background: var(--muted); cursor: not-allowed; }
 
-/* The one gradient on the site. It means "this is your change", so it only shows when a swap is on.
-   Grain sits in the glow and fades out with it. The demo uses the same field. */
-.change { position: relative; isolation: isolate; background: var(--cream); }
-.change::before, .change::after { content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity 500ms ease; }
-.change::before { background: radial-gradient(130% 115% at 105% 108%, #f9ae9b 0, #fab79b 14%, #fcc59b 30%, #fdd29c 48%, #fedca0 66%, var(--turmeric) 90%); }
-.change::after {
-  background: url("/demo/assets/images/cut/grain.webp") 0 0 / 128px;
-  -webkit-mask: radial-gradient(130% 115% at 105% 108%, #000 0, rgb(0 0 0 / 0.75) 35%, rgb(0 0 0 / 0.25) 65%, transparent 90%);
-  mask: radial-gradient(130% 115% at 105% 108%, #000 0, rgb(0 0 0 / 0.75) 35%, rgb(0 0 0 / 0.25) 65%, transparent 90%);
-}
-.change.is-changed::before, .change.is-changed::after { opacity: 1; }
-
-/* Header sits on the white half of the hero */
+/* Header sits on the coloured half of the hero */
 .header { position: absolute; inset: 0 0 auto; z-index: 1; padding-block: var(--s-4); }
 
 /* Hero: a photo of the dish, and the cut ingredient landing across its edge */
-.hero { padding-top: 7rem; }
-.hero__text { padding-inline: var(--gutter); }
+.hero__text { padding: 7rem var(--gutter) var(--s-9); background: var(--haldi) url("/demo/assets/images/fields/site-hero.webp") right top / cover; }
 .hero .lead { max-width: 25rem; margin-block: var(--s-5) var(--s-6); }
-.hero__dish { position: relative; margin-top: var(--s-9); }
+.hero__dish { position: relative; }
 .hero__photo { width: 100%; height: 26rem; object-fit: cover; object-position: 58% 50%; }
 .hero__cut { position: absolute; animation: land 500ms var(--settle) backwards 250ms; }
 .hero__cut--big { width: 9rem; right: 8%; top: -4.5rem; rotate: -6deg; }
@@ -107,7 +98,11 @@ main:focus { outline: none; }
 @keyframes land { from { transform: translateY(-2.5rem) rotate(-14deg); opacity: 0; } }
 
 /* Swap: the one big moment */
-.swap { overflow: hidden; }
+.swap { position: relative; isolation: isolate; overflow: hidden; background: var(--cream); }
+.swap::before, .swap::after { content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0; background: 88% 100% / cover; transition: opacity 500ms ease; }
+.swap::before { background-image: url("/demo/assets/images/fields/site-tofu.webp"); }
+.swap::after { background-image: url("/demo/assets/images/fields/site-paneer.webp"); }
+.swap--tofu::before, .swap--paneer::after { opacity: 1; }
 .swap__inner { position: relative; display: grid; justify-items: center; padding-block: var(--section); text-align: center; }
 .swap__number { display: flex; justify-content: center; align-items: baseline; gap: 0.12em; margin: var(--s-8) 0 var(--s-7); font: 600 var(--text-number)/0.8 var(--title); letter-spacing: -0.03em; }
 .swap .note { margin-top: var(--s-3); }
@@ -128,7 +123,9 @@ main:focus { outline: none; }
 .roll__strip > span { display: block; height: 0.8em; text-align: center; }
 
 /* How it works. The phone has a solid black body, so its screen never runs into the page. */
-.how { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-8); padding-block: var(--section); }
+.how { display: grid; grid-template-columns: minmax(0, 1fr); }
+.how__text { padding: var(--section) var(--gutter); }
+.how__phone { display: grid; padding: var(--s-8) var(--gutter); background: var(--pink) url("/demo/assets/images/fields/site-onion.webp") left bottom / cover; }
 .steps { display: grid; gap: var(--s-7); }
 .steps p { margin-top: var(--s-3); font-size: var(--text-l); }
 .how .text-link { margin-top: var(--s-6); font-weight: 500; }
@@ -136,7 +133,7 @@ main:focus { outline: none; }
 .phone img { width: 100%; border-radius: 2.375rem; }
 
 /* Waitlist */
-.waitlist { background: var(--cream); }
+.waitlist { background: var(--steel) url("/demo/assets/images/fields/site-waitlist.webp") 60% 0 / cover; }
 .waitlist__inner { position: relative; display: grid; justify-items: center; gap: var(--s-6); padding-block: var(--section); text-align: center; }
 .waitlist h2 { max-width: 12em; }
 .waitlist__cuts { display: flex; justify-content: center; gap: var(--s-6); }
@@ -144,10 +141,10 @@ main:focus { outline: none; }
 .waitlist__cuts img:nth-child(n + 3) { display: none; }
 .form { display: grid; gap: var(--s-4); width: 100%; max-width: 36rem; }
 .form__row { display: grid; gap: var(--s-3); }
-.form input { width: 100%; min-width: 0; min-height: var(--control-h); padding: var(--s-2) var(--s-5); border: 1.5px solid var(--ink); border-radius: var(--pill); background: var(--paper); color: var(--ink); font: inherit; }
+.form input { width: 100%; min-width: 0; min-height: var(--control-h); padding: var(--s-2) var(--s-5); border: 1.5px solid transparent; border-radius: var(--pill); background: var(--paper); color: var(--ink); font: inherit; }
 .form input::placeholder { color: var(--muted); opacity: 1; }
 .form input:focus-visible { border-radius: var(--pill); }
-.form input[aria-invalid="true"] { border-width: 3px; }
+.form input[aria-invalid="true"] { border: 3px solid var(--ink); }
 
 /* Footer */
 .footer__inner { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); padding-block: var(--s-7); }
@@ -156,29 +153,32 @@ main:focus { outline: none; }
   .choice { min-width: 0; padding-inline: var(--s-5); }
 }
 @media (min-width: 40rem) {
-  .form__row { grid-template-columns: minmax(0, 1fr) auto; }
+  .form__row { grid-template-columns: minmax(0, 1fr) auto; gap: 0; padding: var(--s-2); border-radius: var(--pill); background: var(--paper); }
+  .form__row input { border-color: transparent; }
+  .form__row input[aria-invalid="true"] { border-color: var(--ink); }
 }
 @media (min-width: 900px) {
   :root { --section: var(--s-10); --gutter: var(--s-8); }
   .header { padding-block: var(--s-6); }
-  .hero { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); min-height: min(54rem, 92vh); padding-top: 0; }
-  .hero__text { align-self: center; padding: 7rem var(--s-9) var(--s-8) max(var(--gutter), calc((100vw - 84rem) / 2 + var(--gutter))); }
-  .hero__dish { margin: 0; }
+  .hero { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); min-height: min(54rem, 92vh); }
+  .hero__text { display: flex; flex-direction: column; justify-content: center; align-items: start; padding: 7rem var(--s-9) var(--s-8) max(var(--gutter), calc((100vw - 84rem) / 2 + var(--gutter))); }
   .hero__photo { position: absolute; inset: 0; height: 100%; }
   .hero__cut--big { width: min(15rem, 18vw); left: calc(min(15rem, 18vw) / -3); right: auto; top: auto; bottom: 9%; }
   .hero__cut--small { width: 6rem; left: 24%; top: 34%; }
   .swap__cuts { margin: 0; }
   .swap__cuts img { position: absolute; }
   .swap__cuts img:nth-child(1) { width: min(13rem, 15vw); left: 6%; top: 40%; }
-  .swap__cuts img:nth-child(2) { width: min(9rem, 11vw); right: 8%; bottom: 24%; }
-  .how { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; }
-  .phone { order: -1; width: 22rem; }
+  .swap__cuts img:nth-child(2) { width: min(9rem, 11vw); right: 9%; top: 20%; }
+  .how { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .how__text { align-self: center; padding: var(--s-9); }
+  .how__phone { order: -1; padding-block: var(--s-9); }
+  .phone { width: 20rem; }
   .steps { gap: var(--s-8); }
+  .waitlist { background-position: 100% 0; }
   .waitlist__cuts img { position: absolute; width: min(11rem, 13vw); }
   .waitlist__cuts img:nth-child(1) { left: 7%; top: 16%; }
-  .waitlist__cuts img:nth-child(2) { right: 9%; top: 14%; width: min(9rem, 11vw); rotate: 12deg; }
+  .waitlist__cuts img:nth-child(2) { right: 8%; bottom: 12%; width: min(10rem, 12vw); }
   .waitlist__cuts img:nth-child(3) { display: block; left: 14%; bottom: 14%; width: min(7rem, 9vw); }
-  .waitlist__cuts img:nth-child(4) { display: block; right: 8%; bottom: 14%; width: min(10rem, 12vw); }
   .footer__inner { grid-template-columns: 1fr auto 1fr; align-items: center; }
   .footer__legal { text-align: right; }
 }

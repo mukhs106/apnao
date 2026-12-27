@@ -5,8 +5,8 @@
   --muted: #6b6b6b;
   --control: #f1f1f1;
   --line: #e6e6e6;
-  --cream: #fff4e0;     /* the original recipe, and quiet pictures */
-  --turmeric: #ffe3a6;  /* your change, flat */
+  --cream: #fff0d2;     /* the original recipe, and quiet pictures */
+  --haldi: #ffc64f;
   --stage: #ececec;     /* behind the phone on desktop */
 
   --title: "Clash Display", "Arial Black", system-ui, sans-serif;
@@ -61,17 +61,18 @@ h1:focus, h2:focus, [tabindex="-1"]:focus { outline: none; }
 .rail__restart { min-height: 48px; margin-top: var(--s-5); padding: 0 20px; border: 1.5px solid var(--ink); border-radius: var(--pill); background: none; font-size: 15px; }
 .rail__note { font-size: 14px; margin-top: var(--s-3); }
 
-/* ------------------------------------------------ colour with a job
-   Cream is the recipe as it was written. The one gradient means "this is your change" and is
-   used for nothing else. Its grain sits in the glow and fades out with it. */
-.change { position: relative; isolation: isolate; background: var(--cream); }
-.change.is-changed::before, .change.is-changed::after { content: ""; position: absolute; inset: 0; z-index: -1; }
-.change.is-changed::before { background: radial-gradient(130% 115% at 105% 108%, #f9ae9b 0, #fab79b 14%, #fcc59b 30%, #fdd29c 48%, #fedca0 66%, var(--turmeric) 90%); }
-.change.is-changed::after {
-  background: url("/demo/assets/images/cut/grain.webp") 0 0 / 128px;
-  -webkit-mask: radial-gradient(130% 115% at 105% 108%, #000 0, rgb(0 0 0 / 0.75) 35%, rgb(0 0 0 / 0.25) 65%, transparent 90%);
-  mask: radial-gradient(130% 115% at 105% 108%, #000 0, rgb(0 0 0 / 0.75) 35%, rgb(0 0 0 / 0.25) 65%, transparent 90%);
-}
+/* ------------------------------------------------ colour comes from the ingredient
+   Every background is one ingredient, blown up, blurred and sprayed into grain. The images are made
+   by scripts/make-fields.mjs. Cream is the recipe as it was written. One field per screen. */
+.field--haldi { --flat: #ffc64f; --field: url("/demo/assets/images/fields/change-haldi.webp"); }
+.field--paneer { --flat: #ffc64f; --field: url("/demo/assets/images/fields/change-paneer.webp"); }
+.field--tofu { --flat: #aed8f3; --field: url("/demo/assets/images/fields/change-tofu.webp"); }
+.field--leaf { --flat: #d3e88f; --field: url("/demo/assets/images/fields/change-leaf.webp"); }
+.field--onion { --flat: #f7abc9; --field: url("/demo/assets/images/fields/change-onion.webp"); }
+.field--tomato { --flat: #f99b7c; --field: url("/demo/assets/images/fields/change-tomato.webp"); }
+.field--steel { --flat: #aed8f3; --field: url("/demo/assets/images/fields/change-steel.webp"); }
+.change { background: var(--cream); }
+.change.is-changed { background: var(--flat) var(--field) right bottom / max(100%, 430px) auto no-repeat; }
 
 /* ------------------------------------------------ type */
 .h1 { font: 600 34px/1.02 var(--title); letter-spacing: -0.02em; text-wrap: balance; }
@@ -190,6 +191,9 @@ h1:focus, h2:focus, [tabindex="-1"]:focus { outline: none; }
 .card__name { display: block; font-weight: 500; line-height: 1.25; }
 .card__line { display: block; font-size: 15px; color: var(--muted); }
 .card:hover .card__name, .row:hover .row__title { text-decoration: underline; text-underline-offset: 3px; }
+.cards--wall { display: block; columns: 2; column-gap: var(--s-4); }
+.cards--wall > li { break-inside: avoid; padding-bottom: var(--s-6); }
+.cards--wall > li:nth-child(odd) .card-img { aspect-ratio: 4 / 5; }
 .flag { display: block; font-size: 15px; font-weight: 500; }
 
 /* ------------------------------------------------ Search */
@@ -199,10 +203,16 @@ h1:focus, h2:focus, [tabindex="-1"]:focus { outline: none; }
 .search__field input::placeholder, .field::placeholder { color: #5f5f5f; opacity: 1; }
 .search__field input::-webkit-search-cancel-button { display: none; }
 .search { margin-bottom: var(--s-5); }
-.pantry { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-6) var(--s-4); margin-top: var(--s-7); }
-.pantry__tile { display: grid; justify-items: center; gap: var(--s-2); width: 100%; padding: 0; border: 0; background: none; }
-.pantry__tile .cut { width: 112px; transition: rotate 250ms var(--settle); }
+.pantry { display: grid; grid-template-columns: 1fr 1fr; margin: var(--s-6) calc(-1 * var(--inset)) 0; }
+.pantry__tile { display: flex; flex-direction: column; align-items: center; justify-content: space-between; width: 100%; aspect-ratio: 1; padding: 20px 18px 14px; border: 0; background: center / cover; font-weight: 500; }
+.pantry__tile .cut { width: 58%; transition: rotate 250ms var(--settle); }
 .pantry__tile:hover .cut { rotate: -8deg; }
+.pantry__tile span { align-self: flex-start; }
+.pantry__tile:focus-visible { outline-offset: -5px; }
+.tile-tomato { background-image: url("/demo/assets/images/fields/tile-tomato.webp"); }
+.tile-onion { background-image: url("/demo/assets/images/fields/tile-onion.webp"); }
+.tile-leaf { background-image: url("/demo/assets/images/fields/tile-leaf.webp"); }
+.tile-chana { background-image: url("/demo/assets/images/fields/tile-chana.webp"); }
 .empty { margin-top: var(--s-7); }
 .empty .h2, .empty .body { margin-bottom: var(--s-4); }
 
@@ -239,7 +249,7 @@ h1:focus, h2:focus, [tabindex="-1"]:focus { outline: none; }
 .method { display: grid; gap: var(--s-4); counter-reset: step; }
 .method li { position: relative; padding-left: 36px; counter-increment: step; }
 .method li::before { content: counter(step); position: absolute; left: 0; font: 600 18px/1.4 var(--title); }
-.method li.is-yours { margin-inline: calc(-1 * var(--s-3)); padding: var(--s-3) var(--s-3) var(--s-3) 48px; background: var(--turmeric); }
+.method li.is-yours { margin-inline: calc(-1 * var(--s-3)); padding: var(--s-3) var(--s-3) var(--s-3) 48px; background: var(--haldi); }
 .method li.is-yours::before { left: var(--s-3); }
 
 /* ------------------------------------------------ Recipe */
@@ -265,7 +275,7 @@ h1:focus, h2:focus, [tabindex="-1"]:focus { outline: none; }
 .ing__qty { color: var(--muted); }
 .ing__note { display: block; font-size: 15px; color: var(--muted); }
 .ing--omitted { color: var(--muted); }
-.ing--yours { min-height: 76px; margin-inline: calc(-1 * var(--inset)); padding-inline: var(--inset); background: var(--turmeric); font-weight: 500; }
+.ing--yours { min-height: 76px; margin-inline: calc(-1 * var(--inset)); padding-inline: var(--inset); background: var(--flat); font-weight: 500; }
 .ing--yours .ing__qty, .ing--yours .ing__note { color: var(--ink); font-weight: 400; }
 .ing--yours .cut { width: 60px; }
 
@@ -282,7 +292,7 @@ h1:focus, h2:focus, [tabindex="-1"]:focus { outline: none; }
 .swap-row__goals { display: flex; flex-wrap: wrap; gap: 6px; }
 .pill--good { font-size: 15px; font-weight: 500; }
 .applied { display: grid; gap: var(--s-3); }
-.applied__row { display: grid; grid-template-columns: 52px 1fr auto; align-items: center; gap: var(--s-3); padding: 10px 12px; background: var(--turmeric); }
+.applied__row { display: grid; grid-template-columns: 52px 1fr auto; align-items: center; gap: var(--s-3); padding: 10px 12px; background: var(--flat); }
 .applied__name { font-weight: 500; }
 .applied__row .btn--secondary { background: var(--paper); }
 .answer { margin-top: var(--s-3); }
@@ -330,7 +340,7 @@ h1:focus, h2:focus, [tabindex="-1"]:focus { outline: none; }
 
 /* ------------------------------------------------ Cook: one step fills the screen */
 .cook { flex: 1; display: flex; flex-direction: column; padding: calc(18px + env(safe-area-inset-top)) var(--inset) calc(var(--s-5) + env(safe-area-inset-bottom)); }
-.cook:not(.is-changed) { background: var(--paper); }
+.app:has(.cook:not(.change)) { background: var(--paper); }
 .cook__top { display: flex; align-items: center; justify-content: space-between; }
 .cook__top .round--light { margin-left: -8px; background: none; }
 .cook__progress { display: grid; grid-auto-flow: column; gap: 6px; margin-top: var(--s-3); }
@@ -347,6 +357,10 @@ h1:focus, h2:focus, [tabindex="-1"]:focus { outline: none; }
 .cook > .note { margin-bottom: var(--s-4); }
 
 /* ------------------------------------------------ Profile and first visit */
+.app[data-screen="profile"] .statusbar { display: none; }
+.hello { position: relative; display: flex; align-items: end; min-height: 236px; padding: 0 var(--inset) var(--s-5); background: #aed8f3 url("/demo/assets/images/fields/profile.webp") right top / cover; overflow: hidden; }
+.hello__cut { position: absolute; right: 22px; bottom: 34px; width: 132px; }
+.profile { padding-top: var(--s-5); }
 .me { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
 .me__avatar { display: none; }
 .me__text { display: grid; }
@@ -357,7 +371,7 @@ h1:focus, h2:focus, [tabindex="-1"]:focus { outline: none; }
 .p-sec > .h2 + .note { margin: -10px 0 var(--s-4); }
 .p-sec > .chips + .note, .p-foot { margin-top: var(--s-4); }
 .onboard { flex: 1; display: flex; flex-direction: column; padding: calc(18px + env(safe-area-inset-top)) var(--inset) 0; }
-.app:has(.onboard--welcome) { background: var(--cream); }
+.app:has(.onboard--welcome) { background: #f7abc9 url("/demo/assets/images/fields/welcome.webp") right top / max(100%, 430px) auto no-repeat; }
 .onboard__top { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; gap: var(--s-2); min-height: 48px; margin-left: -12px; }
 .onboard__top .btn--link { justify-self: end; }
 .onboard__progress { display: grid; grid-auto-flow: column; gap: 6px; }
@@ -371,7 +385,7 @@ h1:focus, h2:focus, [tabindex="-1"]:focus { outline: none; }
 .onboard__group { display: grid; gap: var(--s-4); }
 .onboard--welcome .h1 { font-size: 44px; }
 .onboard__cta { position: sticky; bottom: 0; z-index: 2; display: grid; padding: var(--s-3) 0 calc(var(--s-5) + env(safe-area-inset-bottom)); background: var(--paper); }
-.onboard--welcome .onboard__cta { background: var(--cream); }
+.onboard--welcome .onboard__cta { background: none; }
 .onboard__cta .btn { min-height: 60px; }
 .onboard--prefs .onboard__body { padding-bottom: var(--s-6); }
 .scatter { position: relative; height: 300px; }
