@@ -1,25 +1,33 @@
-// The same example as the hero, so the three steps tell one story.
+import { screenshot } from "../lib/paths";
+
 const STEPS = [
-  { action: "Pick a dish", result: "Chana palak, 40 min, serves 4." },
-  { action: "Choose a swap", result: "Add 200 g paneer." },
-  { action: "See what changes", result: "9 g more protein, 1 new step, 3 min longer." },
+  { action: "Pick a dish", result: "Start with what you already cook." },
+  { action: "Choose a swap", result: "You only see ones that work in that dish." },
+  { action: "Cook it", result: "The steps and times change to match." },
 ];
 
 export function HowItWorks() {
   return (
-    <section className="how" id="how-it-works" aria-labelledby="how-title">
-      <div className="wrap">
+    <section className="how wrap" id="how-it-works" aria-labelledby="how-title">
+      <div>
         <h2 id="how-title">How it works</h2>
         <ol className="steps">
-          {STEPS.map((step, i) => (
-            <li className="step" key={step.action}>
-              <span className="step__number" aria-hidden="true">{i + 1}</span>
+          {STEPS.map((step) => (
+            <li key={step.action}>
               <h3>{step.action}</h3>
               <p>{step.result}</p>
             </li>
           ))}
         </ol>
-        <p className="note how__note">Nutrition is an estimate per serving. Paneer adds dairy.</p>
+      </div>
+      <div className="phone">
+        <img
+          src={screenshot("demo-preview.webp")}
+          alt="The Apnao demo showing what changes when you add paneer to chana masala"
+          width={780}
+          height={1688}
+          loading="lazy"
+        />
       </div>
     </section>
   );

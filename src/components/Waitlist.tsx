@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { track } from "../lib/analytics";
+import { photo } from "../lib/paths";
 import { cleanEmail, cleanNote, isEmail, joinWaitlist, NOTE_MAX } from "../lib/waitlist";
-import { Rings } from "./Rings";
 
 const COOLDOWN_MS = 5000;
 type Status = "idle" | "sending" | "invalid" | "failed" | "joined";
@@ -57,10 +57,9 @@ export function Waitlist() {
 
   return (
     <section className="waitlist" id="waitlist" aria-labelledby="waitlist-title" ref={sectionRef}>
-      <Rings count={18} className="waitlist__rings" />
       <div className="wrap waitlist__inner">
         <h2 id="waitlist-title">Be first to cook with Apnao</h2>
-        <div className="waitlist__card">
+        <div>
           {status !== "joined" && (
             <form className="form" onSubmit={handleSubmit} noValidate>
               <div className="field">
@@ -86,17 +85,14 @@ export function Waitlist() {
                 </label>
                 <input id="cooking-note" name="cooking_note" type="text" maxLength={NOTE_MAX} />
               </div>
-              <button className="button button--primary" type="submit" disabled={disabled}>Join the waitlist</button>
+              <button className="button button--ink" type="submit" disabled={disabled}>Join the waitlist</button>
             </form>
           )}
           <div role="status">
             {status === "joined" && (
               <div className="joined">
-                <div className="joined__mark">
-                  <Rings count={6} />
-                  <svg className="joined__tick" viewBox="0 0 48 48" aria-hidden="true"><path d="M13 25l8 8 15-18" /></svg>
-                </div>
-                <p>You're on the list. We'll be in touch.</p>
+                <img src={photo("web/thali-no-bg-01-480.webp")} alt="" width={480} height={467} />
+                <p><strong className="joined__title">You're on the list.</strong> We'll be in touch.</p>
               </div>
             )}
             {status === "failed" && <p className="message">Something went wrong. Please try again.</p>}
