@@ -1,4 +1,4 @@
-import { screenshot } from "../lib/paths";
+import { DEMO_URL, screenshot } from "../lib/paths";
 
 const STEPS = [
   { action: "Pick a dish", result: "Start with what you already cook." },
@@ -10,7 +10,7 @@ export function HowItWorks() {
   return (
     <section className="how wrap" id="how-it-works" aria-labelledby="how-title">
       <div>
-        <h2 id="how-title">How it works</h2>
+        <h2 className="visually-hidden" id="how-title">How it works</h2>
         <ol className="steps">
           {STEPS.map((step) => (
             <li key={step.action}>
@@ -19,13 +19,14 @@ export function HowItWorks() {
             </li>
           ))}
         </ol>
+        <a className="text-link" href={DEMO_URL}>Try the demo</a>
       </div>
       <div className="phone">
         <img
           src={screenshot("demo-preview.webp")}
           alt="The Apnao demo showing what changes when you add paneer to chana masala"
-          width={780}
-          height={1688}
+          width={784}
+          height={1696}
           loading="lazy"
         />
       </div>

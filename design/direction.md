@@ -1,6 +1,6 @@
 # Apnao design direction
 
-Approved boards and screens are in `round-2/`. `round-1/` is kept for history only. Nothing here is built yet: the live site still follows `src/design-language.md`, which this replaces when the redesign is built.
+The website (`src/site.css`) and the app demo (`demo/styles.css`) are built to this. Screens of the build are in `built/`. `round-1/` and `round-2/` are earlier boards, kept for history: the build has less colour and a softer gradient than either.
 
 ## Idea
 
@@ -13,7 +13,7 @@ The recipe you grew up with, as it was handed to you, with your change on top an
 The page should feel relaxed first, playful second.
 
 - One photo, one colour field, one short line per view.
-- At most one colour field in an app view, apart from the small ingredient tiles.
+- Most of any screen is white. If a view has no change to show, it has no gradient.
 - Leave generous empty space around every shape and number.
 - If a view needs more text, move it down the page or onto its own screen.
 
@@ -22,37 +22,39 @@ The page should feel relaxed first, playful second.
 | Name | Hex | Use |
 |---|---|---|
 | Paper | `#FFFFFF` | Page background |
-| Black | `#111111` | All text, buttons and selected states |
-| Haldi | `#FFC24B` | Your change, when it's paneer |
-| Steel | `#A9D5F2` | Your change, when it's tofu. Waitlist |
-| Cream | `#FFF0D2` | The original: "As it is", unchanged cooking steps |
-| Pyaaz | `#F6A5C6` | Welcome, prompts, sprayed colour |
-| Tamatar | `#F47C5D` | Sprayed colour only. Never a button, never a warning |
-| Palak | `#8CCB72` | Sprayed colour, small tiles |
+| Black | `#111111` | All text, buttons, selected states, the phone's body |
+| Cream | `#FFF4E0` | The original recipe. Also the welcome screen and the waitlist |
+| Turmeric | `#FFE3A6` | Your change, flat: the ingredient line, the step in the full method |
+| Coral | `#F9AE9B` | Only as the glow inside the gradient |
 
-Secondary text is `#6B6B6B`, on white only. Control backgrounds are `#F1F1F1`. No dark green and no strong red.
+Secondary text is `#6B6B6B`, on white only. Control backgrounds are `#F1F1F1`. Other colours come from the food itself. No dark green and no strong red.
 
-## Grain
+## The gradient
 
-Colour looks airbrushed: solid in the middle, breaking into loose grains at the edge.
+It has one meaning: **this is your change.** It appears behind the swap's number, on the step the swap adds, and nowhere else. On the website that is one section, and only while a swap is chosen. "As it is" is flat cream.
 
-- A field is one flat colour with one or two soft sprays entering from opposite corners.
-- Small tiles get one spray.
-- Ingredients are shaded with the same grain. No printed dots.
-- To build it: blur a shape, add fine noise to its transparency, then raise the contrast. Export fields as images for production, because live filters are slow on phones.
+- Turmeric with one coral glow from the bottom right corner. The fade is long, with no visible edge.
+- Grain sits only in the glow and fades out with it. The turmeric stays clean, so text is easy to read.
+- Built as `.change` and `.is-changed` in both stylesheets, with `grain.webp` as the texture. Keep the two copies the same.
+
+## Clarity
+
+- A phone always has a solid black body, and sits on white or plain grey. Its screen never blends into what is behind it.
+- Buttons over a photo move onto a white bar once the photo has scrolled away.
+- Neighbouring areas never share a colour.
 
 ## Ingredients
 
 - Straight, slightly wrong scissor cuts. No outlines.
 - Two to four flat colours, plus grain shading.
 - An added ingredient overlaps the edge of the photo.
-- Pale ingredients (paneer, tofu) need a photo or a colour behind them, never plain white alone.
-- The shapes in the boards are placeholders for the founder's own drawings.
+- Pale ingredients (rice, paneer, tofu) sit on a photo or a colour. Where they must sit on white, they get a firmer edge (`.cut--pale`).
+- The current drawings are placeholders for the founder's own drawings.
 
 ## Type
 
 - Clash Display 600 for headings and numbers. Switzer 400 and 500 for everything else. Both from Fontshare.
-- The swap number is the largest thing on its screen: about 120px on phones, 300px on desktop.
+- The swap number is the largest thing on its screen: about 112px in the app, 300px on desktop.
 - Hindi is written in Roman letters ("Aaj kya banega?"). No Devanagari.
 
 ## Shape
@@ -63,7 +65,7 @@ Colour looks airbrushed: solid in the middle, breaking into loose grains at the 
 
 ## Meaning
 
-- Colour marks your change. The original stays cream or white, and is never shown as the worse choice.
+- The gradient marks your change. The original stays cream or white, and is never shown as the worse choice.
 - Always show the cost with the gain: extra time and any allergen it adds.
 - Protein and time figures come from the demo's engine and are labelled as estimates.
 

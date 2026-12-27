@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { track } from "../lib/analytics";
-import { photo } from "../lib/paths";
-import { cleanEmail, cleanNote, isEmail, joinWaitlist, NOTE_MAX } from "../lib/waitlist";
+import { cut } from "../lib/paths";
+import { cleanEmail, isEmail, joinWaitlist } from "../lib/waitlist";
 
 const COOLDOWN_MS = 5000;
+/** Placed around the form, in this order: top left, top right, bottom left, bottom right. */
+const DRAWINGS = ["tomato", "spinach", "chickpeas", "onion"];
 type Status = "idle" | "sending" | "invalid" | "failed" | "joined";
 
 export function Waitlist() {
@@ -34,7 +36,6 @@ export function Waitlist() {
     if (disabled) return;
     const data = new FormData(event.currentTarget);
     const email = cleanEmail(String(data.get("email") ?? ""));
-    const note = cleanNote(String(data.get("cooking_note") ?? ""));
 
     // Every attempt pauses the button for 5 seconds, whether or not it succeeds.
     setCoolingDown(true);
@@ -47,9 +48,9 @@ export function Waitlist() {
     }
     setStatus("sending");
     try {
-      await joinWaitlist(email, note);
+      await joinWaitlist(email);
       setStatus("joined");
-      track("waitlist_signup", { cooking_note_length: note.length });
+      track("waitlist_signup");
     } catch {
       setStatus("failed");
     }
@@ -58,45 +59,34 @@ export function Waitlist() {
   return (
     <section className="waitlist" id="waitlist" aria-labelledby="waitlist-title" ref={sectionRef}>
       <div className="wrap waitlist__inner">
-        <h2 id="waitlist-title">Be first to cook with Apnao</h2>
-        <div>
-          {status !== "joined" && (
-            <form className="form" onSubmit={handleSubmit} noValidate>
-              <div className="field">
-                <label htmlFor="email">Email</label>
-                <input
-                  ref={emailRef}
-                  id="email"
-                  name="email"
-                  type="email"
-                  autoComplete="email"
-                  required
-                  aria-invalid={status === "invalid"}
-                  aria-describedby={status === "invalid" ? "email-error email-note" : "email-note"}
-                />
-                <p className="note" id="email-note">
-                  Your email is only used to notify you when Apnao launches. We won't share it.
-                </p>
-                {status === "invalid" && <p className="error" id="email-error">Enter an email address, like name@example.com.</p>}
-              </div>
-              <div className="field">
-                <label htmlFor="cooking-note">
-                  How do you usually handle ingredient swaps when cooking? <span className="optional">(optional)</span>
-                </label>
-                <input id="cooking-note" name="cooking_note" type="text" maxLength={NOTE_MAX} />
-              </div>
-              <button className="button button--ink" type="submit" disabled={disabled}>Join the waitlist</button>
-            </form>
-          )}
-          <div role="status">
-            {status === "joined" && (
-              <div className="joined">
-                <img src={photo("web/thali-no-bg-01-480.webp")} alt="" width={480} height={467} />
-                <p><strong className="joined__title">You're on the list.</strong> We'll be in touch.</p>
-              </div>
-            )}
-            {status === "failed" && <p className="message">Something went wrong. Please try again.</p>}
-          </div>
+        <div className="waitlist__cuts" aria-hidden="true">
+          {DRAWINGS.map((name) => <img key={name} src={cut(name)} alt="" width={480} height={480} loading="lazy" />)}
+        </div>
+        <h2 id="waitlist-title">{status === "joined" ? "You're on the list" : "Be first to cook with Apnao"}</h2>
+        {status !== "joined" && (
+          <form className="form" onSubmit={handleSubmit} noValidate>
+            <div className="form__row">
+              <label className="visually-hidden" htmlFor="email">Email</label>
+              <input
+                ref={emailRef}
+                id="email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                placeholder="Your email"
+                required
+                aria-invalid={status === "invalid"}
+                aria-describedby={status === "invalid" ? "email-error email-note" : "email-note"}
+              />
+              <button className="button" type="submit" disabled={disabled}>Join the waitlist</button>
+            </div>
+            {status === "invalid" && <p className="error" id="email-error">Enter an email address, like name@example.com.</p>}
+            <p className="note" id="email-note">We'll only email you when Apnao launches. We won't share your email.</p>
+          </form>
+        )}
+        <div role="status">
+          {status === "joined" && <p className="lead">We'll email you when Apnao is ready to cook with.</p>}
+          {status === "failed" && <p className="error">Something went wrong. Please try again.</p>}
         </div>
       </div>
     </section>

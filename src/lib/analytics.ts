@@ -1,9 +1,9 @@
 import type { PostHog } from "posthog-js/dist/module.slim.no-external";
 
-/** The only two events this site sends. Don't add personal data: no emails, no note text. */
+/** The only two events this site sends. Don't add personal data: no emails. */
 type Events = {
   waitlist_form_viewed: undefined;
-  waitlist_signup: { cooking_note_length: number };
+  waitlist_signup: undefined;
 };
 
 let client: Promise<PostHog | null> = Promise.resolve(null);
