@@ -1,39 +1,54 @@
 # Apnao
 
-Apnao (Hindi for “to embrace,” “to adopt,” “to make one's own”). The repository, folders and storage keys keep the name `app01`.
+Apnao (Hindi for “to embrace,” “to adopt,” “to make one's own”). The project was called `app01` until December 2026. The demo's storage key keeps that name, so nobody loses what they saved.
 
 Explore ingredient swaps for your favorite Indian recipes. See how each change affects nutrition, flavor, and cooking time, then save the version you love.
 
-A working demo: a checkpoint selector on the left and a phone-sized app on the right. Static HTML, CSS and JavaScript with no build step and no dependencies.
+Two pages, built with Vite and published under `/apnao/`:
+
+- `/`: the marketing site, with the waitlist. React and TypeScript in `src/` (`pages/`, `components/`, `lib/`).
+- `/demo/`: the interactive prototype, a checkpoint selector beside a phone-sized app. Plain HTML, CSS and JavaScript in `demo/`, with its images in `public/demo/assets/`. Original full-size photos stay in `assets/images/` and aren't published.
 
 ## Run
 
 ```bash
-npm start
+npm install
+npm run dev
 ```
 
-Open http://localhost:8080/. The app opens on Home. Checkpoints have their own routes: `#/onboarding` (Onboarding), `#/start` (Explore recipes), `#/adjust` (Compare a change), `#/cook` (Cook a version) and `#/again` (Reopen a favorite). Older links still work: `#/plan` opens Explore recipes. A server is needed because the app uses ES modules; opening `index.html` from disk won't work. Any static host serves it as-is, since every path is relative.
+Open http://localhost:5173/apnao/. Demo checkpoints have their own links: `/apnao/demo/#/onboarding`, `#/start`, `#/adjust`, `#/cook` and `#/again`.
+
+`npm run build` writes the site to `dist/`. `npm run lint` and `npm run typecheck` check the code.
+
+### Deploy
+
+`.github/workflows/deploy.yml` builds and publishes the site on every push to `main` or `app01-demo`. It needs the Pages source set to GitHub Actions, and a repository secret named `VITE_SUPABASE_ANON_KEY`.
+
+### Waitlist
+
+The form saves to a Supabase table. Put `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in `.env.local`, which git ignores; they're read at build time. Apply both files in `supabase/migrations/`: the first creates the table, and the second limits the public key to adding rows. Without the second, anyone can read the list. If the Supabase project changes, update its address in the Content Security Policy in `index.html` too.
 
 ```bash
 npm test          # engine, saved-record and preservation checks (node --test)
 npm run inventory # source inventory and pre/post comparison -> docs/SOURCE-INVENTORY.md
 ```
 
-Node 20.6 or newer.
+Node 22.12 or newer.
 
 ## Layout
 
-- `sources/`: byte-for-byte copies of the original data. Never edit these.
+- `demo/sources/`: byte-for-byte copies of the original data. Never edit these.
   - `misematch/`: recipes, swaps, bundles and items from MiseMatch (git 69caec4).
   - `rozana/`: seed, demo recipes, swap library, image map and sample from the earlier Base44 prototype (formerly named Rozana, git daa9f08). The folder and record IDs keep the old name so they still match the originals.
-- `src/catalogue.js`: wraps the sources in one shape. `PUBLISHED` is the public catalogue (published recipes only). Holds the additive demo content: the editorial lead suggestion, development holds, the editorial record and the display layer (`STEP_TEXT`, `PROSE_AMOUNTS`, `NO_SWAP_SHORT`, `RELATED_DISH`).
-- `src/engine.js`: pure logic. Derivation (linear scaling by servings ÷ base yield), nutrition from unrounded quantities, combination checks (supported, untested, blocked), serving limits, allergen disclosures, exact ingredient matching, swap rows, replace options for clashing swaps, focus ranking, the one opportunity, ingredient questions and dish search.
-- `src/images.js`: which photo goes where, and why. Dish photos appear only on the dish they show.
-- `src/app.js`: tabs, screens and actions. `src/store.js` handles persistence: localStorage, then sessionStorage, then memory, with a notice at each fallback.
-- `src/batches.js`: Saved favorites (save, dedupe, copy at another size) and cooking history (log, migrate, cook again), as pure functions.
+- `demo/src/catalogue.js`: wraps the sources in one shape. `PUBLISHED` is the public catalogue (published recipes only). Holds the additive demo content: the editorial lead suggestion, development holds, the editorial record and the display layer (`STEP_TEXT`, `PROSE_AMOUNTS`, `NO_SWAP_SHORT`, `RELATED_DISH`).
+- `demo/src/engine.js`: pure logic. Derivation (linear scaling by servings ÷ base yield), nutrition from unrounded quantities, combination checks (supported, untested, blocked), serving limits, allergen disclosures, exact ingredient matching, swap rows, replace options for clashing swaps, focus ranking, the one opportunity, ingredient questions and dish search.
+- `demo/src/images.js`: which photo goes where, and why. Dish photos appear only on the dish they show.
+- `demo/src/app.js`: tabs, screens and actions. `demo/src/store.js` handles persistence: localStorage, then sessionStorage, then memory, with a notice at each fallback.
+- `demo/src/batches.js`: Saved favorites (save, dedupe, copy at another size) and cooking history (log, migrate, cook again), as pure functions.
 - `docs/SOURCE-INVENTORY.md`: every record with its source, ID, publication state and where it appears.
 - `docs/EDITORIAL-NOTES.md`: display wording that differs from the sources, and why.
 - `docs/METHOD-AMOUNTS-AUDIT.md`: free-text quantities, times and ratios in method steps.
+- `docs/DESIGN_AND_SWIFTUI_GUIDELINES.md`: the design and architecture rules for this app, for the prototype now and the SwiftUI build later. The full skills behind it are in `.claude/skills/`.
 
 ## Behaviour notes
 
@@ -57,5 +72,5 @@ Node 20.6 or newer.
 - **Adapt card.** On a recipe as written, the suggested change (the one Home picked, else the best for your goals, else the dish's own) is one card headed Adapt this recipe: why it suits your goals or what you avoid; per-serving gains (filled) and tradeoffs such as time and allergen families added (outlined; dashed for families); then each swap as a plain line ("Use tofu instead of paneer", with the new amount), grouped by the family it leaves out; then Apply, with See full preview beside it. After applying, the card becomes Adapted, listing the same changes against the original, with Undo and Edit changes. Wording: Adapt for changing a recipe, Edit for revising a preference or a choice already made.
 - **Design system.** Ink on paper. Selected always means filled ink (goal, flag, filter and servings chips). Light mode only: the mode the design is made in. Colour is used sparingly and only where it means something: `--gain` (muted turmeric #EAD9A6, text #54311A, 8.2:1) marks what a change gives you per serving, on the Adapt card, Adapt list and Home's reason pills and the "N changes" count on the Adapt card. An allergen family a change adds ("Adds soy") is never coloured: paper, a dashed ink edge and the words; nothing is urgent, so no pill is red or pink. Gain tags carry no icon (the figure says it). Everything colour marks is also said in words and shape, so the layout reads in greyscale. Dishes without a photo show their initial in the same frame as a photo. Grey has two roles, both tokens: `--muted` for secondary text and `--rule` / `--rule-strong` for hairlines; there are no grey fills. Radii: `--r-pill` for chips, pills, inputs, steppers and icon buttons; `--r-card` for cards, grouped lists, buttons and callouts; `--img-radius` for photos. Spacing uses the `--s-1`…`--s-8` scale. Selecting a chip never changes its size, hover changes opacity only, focus rings are always drawn.
 - **Profile.** Name card (initial, name, "Saved on this device", Edit); goals and ingredients to flag as chips, each flag chip with its ingredient photo (or initial); Other ingredient opens a search field in place, and what you pick joins the other chips and is removed with one tap (matched by whole word, `flaggedIn(derived, flags, terms)`); default servings as As written, 1, 2, 4 or Other (any number, typed in place); one row into cooking history; About (How estimates work, Allergens and labels, Photo credits). Settings never change an applied or saved recipe.
-- **Photos.** One image system: 3:2 wide frames (recipe hero, lead recommendation), 4:5 cards (shelves, Saved), square thumbnails (list rows), all with a 4 px radius. Each dish photo has a focal point (`pos` in `src/images.js`) so the food stays centred in any crop. Ingredients use circles, on Home pills, in Adapt and in Preview. Credits are listed only under Profile → Photo credits and in `assets/images/manifest.json`, never beside a photo. Frames have no grey fill; a photo that fails to load becomes its initial-letter placeholder. Chana palak, aloo paratha and punjabi kadhi are Unsplash photos; the other dish photos are Pexels images whose page links and photographer credits are still pending. Ingredient photos (`assets/images/ingredients/`) are Unsplash images at 160 and 320 px, plus generated images supplied for the project (paneer, potato, cauliflower, chana dal, basmati, ghee, yogurt, soy yogurt, milk), cropped square and kept at their 76–84 px source size. All are mapped once in `src/images.js`; a typed ingredient or a recipe-written option uses the photo of the catalogue ingredient it names. Ingredients without one show their initial.
+- **Photos.** One image system: 3:2 wide frames (recipe hero, lead recommendation), 4:5 cards (shelves, Saved), square thumbnails (list rows), all with a 4 px radius. Each dish photo has a focal point (`pos` in `demo/src/images.js`) so the food stays centred in any crop. Ingredients use circles, on Home pills, in Adapt and in Preview. Credits are listed only under Profile → Photo credits and in `assets/images/manifest.json`, never beside a photo. Frames have no grey fill; a photo that fails to load becomes its initial-letter placeholder. Chana palak, aloo paratha and punjabi kadhi are Unsplash photos; the other dish photos are Pexels images whose page links and photographer credits are still pending. Ingredient photos (`assets/images/ingredients/`) are Unsplash images at 160 and 320 px, plus generated images supplied for the project (paneer, potato, cauliflower, chana dal, basmati, ghee, yogurt, soy yogurt, milk), cropped square and kept at their 76–84 px source size. All are mapped once in `demo/src/images.js`; a typed ingredient or a recipe-written option uses the photo of the catalogue ingredient it names. Ingredients without one show their initial.
 - **Storage.** Browser data saved under the old `rozana-demo:v1` key is read once and carried over to `app01-demo:v1`.

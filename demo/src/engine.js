@@ -154,7 +154,7 @@ function deriveCatalogue(recipe, state, factor) {
 }
 
 /** "the neutral oil with the neutral oil" → "the neutral oil", after two slots became one ingredient. */
-const once = (t) => t.replace(/\b((?:[\w½¼¾.\/-]+ ){0,3}[\w-]+) (?:with|and) (?:the )?\1\b/g, "$1");
+const once = (t) => t.replace(/\b((?:[\w½¼¾./-]+ ){0,3}[\w-]+) (?:with|and) (?:the )?\1\b/g, "$1");
 
 function render(text, bySlot) {
   return once(text.replace(/\{([\w-]+)\}/g, (_, key) => {
@@ -987,7 +987,6 @@ export function recommend({ list = PUBLISHED, focus = null, flags = [], portions
     const portions = portionsFor(recipe);
     const base = { portions, applied: [], versionKey: null };
     if (checkTarget(recipe, base).status === "blocked") continue;
-    const per = (d) => perShare(potNutrition(d), portions);
     const asWritten = { option: null, target: base, derived: derive(recipe, base), row: null };
     const { singles, bundles } = swapRows(recipe, base, focus);
     const versions = [asWritten, ...[...singles, ...bundles].filter((r) => r.status === "supported")

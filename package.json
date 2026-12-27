@@ -1,12 +1,37 @@
 {
-  "name": "app01-demo",
+  "name": "apnao",
   "private": true,
   "type": "module",
-  "description": "app 01 working demo: journey selector beside a phone-sized batch-cooking app.",
+  "description": "Apnao marketing site, with the interactive prototype at /demo.",
+  "homepage": "https://mukhs106.github.io/apnao/",
   "scripts": {
-    "start": "node scripts/serve.mjs 8080",
+    "start": "vite",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "tsc --noEmit",
     "test": "node --import ./tests/register-alias.mjs --test tests/engine.test.mjs",
     "inventory": "node --import ./tests/register-alias.mjs scripts/inventory.mjs"
   },
-  "engines": { "node": ">=20.6" }
+  "engines": {
+    "node": ">=22.12"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.1",
+    "typescript": "~6.0",
+    "typescript-eslint": "^8.77.0",
+    "vite": "^8.4.6"
+  }
 }

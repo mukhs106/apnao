@@ -2,31 +2,28 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://rxmfhstbhkzbxghqcwjd.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" content="Explore ingredient swaps for your favorite Indian recipes. See how each change affects nutrition, flavor, and cooking time, then save the version you love.">
-  <title>Apnao</title>
+  <title>Apnao — Make your Indian cooking your own</title>
+  <meta name="description" content="Hit your protein goals with the Indian food you grew up with. See exactly what changes when you swap an ingredient.">
+  <link rel="canonical" href="https://mukhs106.github.io/apnao/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Apnao">
+  <meta property="og:title" content="Apnao — Make your Indian cooking your own">
+  <meta property="og:description" content="Hit your protein goals with the Indian food you grew up with. See exactly what changes when you swap an ingredient.">
+  <meta property="og:url" content="https://mukhs106.github.io/apnao/">
+  <meta property="og:image" content="https://mukhs106.github.io/apnao/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Apnao — Make your Indian cooking your own">
+  <meta name="twitter:description" content="Hit your protein goals with the Indian food you grew up with. See exactly what changes when you swap an ingredient.">
+  <meta name="twitter:image" content="https://mukhs106.github.io/apnao/og-image.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&display=swap">
-  <link rel="stylesheet" href="./styles.css">
-  <!-- The Base44 prototype source files (sources/rozana) import with the app's "@/lib" alias; map it to the local copies. -->
-  <script type="importmap">
-    { "imports": {
-      "@/lib/ingredientImages": "./sources/rozana/ingredientImages.js",
-      "@/lib/sample": "./sources/rozana/sample.js"
-    } }
-  </script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&display=swap">
 </head>
 <body>
-  <div class="stage">
-    <nav class="rail" id="rail" aria-label="Demo checkpoints"></nav>
-    <main class="device" aria-label="Apnao">
-      <div class="phone-scroll" id="phone-scroll">
-        <div class="phone" id="phone"></div>
-      </div>
-    </main>
-  </div>
-  <noscript>This demo needs JavaScript.</noscript>
-  <script type="module" src="./src/app.js"></script>
+  <div id="root"></div>
+  <noscript>Apnao needs JavaScript to show this page.</noscript>
+  <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>
