@@ -1,8 +1,8 @@
 import { ITEMS, getRecipe, getSwap, getBundle, PUBLISHED, isPublished, EDITORIAL_RECORD } from "./catalogue.js";
 import {
   derive, potNutrition, perShare, compare, checkTarget, disclosures, parseCount, MAX_PORTIONS, versionLabel,
-  changeSummary, differences, optionFor, swapName, swapRows, rankForFocus, opportunity, ingredientAnswer, searchRecipes,
-  proposedName, replacedBy, gainOf, rowFor, ALLERGEN_FAMILIES, flaggedIn, recommend, flagAlternative, changeKind,
+  changeSummary, differences, swapName, swapRows, rankForFocus, opportunity, ingredientAnswer, searchRecipes,
+  replacedBy, gainOf, rowFor, ALLERGEN_FAMILIES, flaggedIn, recommend, flagAlternative, changeKind,
   GOALS, goalsMet, goalText, toGoals, shortLabel,
 } from "./engine.js";
 import { saveVersion, saveFavorite, findFavorite, splitRecords, againFrom } from "./batches.js";
@@ -490,7 +490,6 @@ function figure(v, n) {
   const mid = n === "kcal" ? Math.round(v.mid / 10) * 10 : Math.round(v.mid);
   return { num: String(mid), unit: n === "kcal" ? "kcal" : "g" };
 }
-const figText = (v, n) => { const f = figure(v, n); return f ? `≈${f.num} ${f.unit}` : "Unavailable"; };
 function range(v, n) {
   if (!v || v.mid == null || v.low == null) return null;
   const r = n === "kcal" ? (x) => Math.round(x / 10) * 10 : null;
@@ -612,7 +611,7 @@ function swapIngredient(recipe, option, fallback) {
 }
 
 /** A full-width swap row: the change, one outcome, a practical cost. The row previews. */
-function swapRow(r, { focus = null, match = false, prefix = "row" } = {}) {
+function swapRow(r, { prefix = "row" } = {}) {
   const id = `${prefix}-${JSON.stringify(r.option).replace(/[^a-z0-9]/gi, "")}`;
   const flags = rowFlags(r);
   const flagKeys = new Set(flags.map((f) => f.label));
@@ -1520,7 +1519,7 @@ function screenCredits() {
   </div>`;
 }
 
-function screenAbout(t) {
+function screenAbout() {
   return `${appbar("About")}
   <div class="screen">
     <h1 class="h1" tabindex="-1">How estimates work</h1>
@@ -1665,7 +1664,7 @@ function keepPhrases(rootEl) {
 }
 
 function render() {
-  const d = draft();
+  draft();
   if (!stack().every(valid)) { state.drafts[state.current] = seedDraft(state.current); nav = { kind: "push" }; }
   const e = top();
   const active = document.activeElement;

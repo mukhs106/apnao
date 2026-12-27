@@ -43,9 +43,9 @@ async function collect(mmDir, rzDir) {
   return recs;
 }
 
-async function exposure(recs) {
-  const cat = await import(pathToFileURL(join(repo, "src/catalogue.js")).href);
-  const eng = await import(pathToFileURL(join(repo, "src/engine.js")).href);
+async function exposure() {
+  const cat = await import(pathToFileURL(join(repo, "demo/src/catalogue.js")).href);
+  const eng = await import(pathToFileURL(join(repo, "demo/src/engine.js")).href);
   const where = new Map();
   for (const r of cat.RECIPE_LIST) {
     const published = cat.isPublished(r);
@@ -77,8 +77,8 @@ if (args.includes("--capture-pre")) {
 
 if (!existsSync(PRE)) { console.error("No pre-build snapshot. Run with --capture-pre first."); process.exit(1); }
 const pre = JSON.parse(await readFile(PRE, "utf8")).records;
-const post = await collect(join(repo, "sources/misematch"), join(repo, "sources/rozana"));
-const where = await exposure(post);
+const post = await collect(join(repo, "demo/sources/misematch"), join(repo, "demo/sources/rozana"));
+const where = await exposure();
 const key = (r) => `${r.source}|${r.type}|${r.id}`;
 const preMap = new Map(pre.map((r) => [key(r), r]));
 const postMap = new Map(post.map((r) => [key(r), r]));

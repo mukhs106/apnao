@@ -1,11 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { getSwap, getRecipe, RECIPE_LIST, SWAPS, BUNDLES, SWAP_LIBRARY, ITEMS } from "../src/catalogue.js";
+import { getSwap, getRecipe, RECIPE_LIST, SWAPS, BUNDLES, SWAP_LIBRARY, ITEMS } from "../demo/src/catalogue.js";
 import {
   derive, potNutrition, perShare, compare, checkTarget, leadSuggestion, allOptions, matchTerm,
   parseCount, disclosureDiff, versionLabel, flaggedIn, ALLERGEN_FAMILIES, recommend, MIN_FOCUS_GAIN,
   changeKind, flagAlternative,
-} from "../src/engine.js";
+} from "../demo/src/engine.js";
 
 const cm = getRecipe("chana-masala");
 const S = (portions, applied = [], versionKey = null) => ({ portions, applied, versionKey });
@@ -192,8 +192,8 @@ test("source recipe objects are never mutated by derivation", () => {
 
 // ------------------------------------------------------------ phase 1: decide, cook, keep
 
-import { migrateBatch, saveVersion, againFrom, versionSig } from "../src/batches.js";
-import { changeSummary, differences } from "../src/engine.js";
+import { migrateBatch, saveVersion, againFrom, versionSig } from "../demo/src/batches.js";
+import { changeSummary, differences } from "../demo/src/engine.js";
 
 const ids = () => { let n = 0; return () => `t-${++n}`; };
 
@@ -284,9 +284,9 @@ test("suggestion summary: headline from the scaled added item, detail from the c
 
 // ------------------------------------------------------------ recipe swaps: browse, compare, focus, save
 
-import { PUBLISHED, isPublished } from "../src/catalogue.js";
-import { optionFor, swapRows, rankForFocus, opportunity, ingredientAnswer, searchRecipes, rowFor, replacedBy } from "../src/engine.js";
-import { saveFavorite, findFavorite, splitRecords } from "../src/batches.js";
+import { PUBLISHED, isPublished } from "../demo/src/catalogue.js";
+import { optionFor, swapRows, rankForFocus, opportunity, ingredientAnswer, searchRecipes, rowFor, replacedBy } from "../demo/src/engine.js";
+import { saveFavorite, findFavorite, splitRecords } from "../demo/src/batches.js";
 
 test("public catalogue holds only published recipes; drafts stay resolvable", () => {
   assert.equal(PUBLISHED.length, 10);
@@ -478,7 +478,7 @@ test("flagAlternative: the fewest-change supported version without what's flagge
 });
 
 test("ingredients someone types are matched by whole word, alongside allergen families", async () => {
-  const { flaggedIn: f, derive: d, getRecipe: g } = await import("../src/engine.js");
+  const { flaggedIn: f, derive: d, getRecipe: g } = await import("../demo/src/engine.js");
   const cm = g("chana-masala");
   const base = d(cm, { portions: 4, applied: [], versionKey: null });
   const hits = f(base, ["term:onion"]);
@@ -502,14 +502,14 @@ test("flaggedIn takes typed terms as a third argument, matched by whole word", (
 });
 
 test("every goal has data behind it, so choosing one never empties Home", async () => {
-  const { GOALS: G, recommend: rec } = await import("../src/engine.js");
+  const { GOALS: G, recommend: rec } = await import("../demo/src/engine.js");
   for (const g of G) assert.ok(rec({ focus: [g.id], count: 10 }).items.length, `${g.label} still recommends dishes`);
   // Carbs have no values in the ingredient data yet, so Fewer carbs (from the redesign branch) isn't offered.
   assert.ok(!G.some((g) => g.key === "carbs"));
 });
 
 test("several goals: a change counts only when it meets one by enough, and recommend reports them", async () => {
-  const { compare: c, goalsMet, recommend: rec, getRecipe: g } = await import("../src/engine.js");
+  const { compare: c, goalsMet, recommend: rec, getRecipe: g } = await import("../demo/src/engine.js");
   const cm = g("chana-masala");
   const tofu = c(cm, { portions: 4, applied: [], versionKey: null }, { kind: "swap", id: "cm-tofu" });
   assert.ok(goalsMet(tofu, ["protein"]).some((m) => m.goal.id === "protein"));
@@ -520,7 +520,7 @@ test("several goals: a change counts only when it meets one by enough, and recom
 });
 
 test("a change that brings in an ingredient already listed shows it once, amounts added", async () => {
-  const { derive: d, getRecipe: g, nutrition: _n } = await import("../src/engine.js");
+  const { derive: d, getRecipe: g } = await import("../demo/src/engine.js");
   const pbm = g("paneer-butter-masala");
   const v = d(pbm, { portions: 4, applied: ["pbm-oil"], versionKey: null });
   const oil = v.lines.filter((l) => l.entries.some((e) => e.itemId === "neutral-oil"));

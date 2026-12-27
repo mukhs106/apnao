@@ -1,5 +1,5 @@
 :root {
-  --canvas: #E9EEE8;
+  --canvas: #F1EFEB;
   --rail-ink: #2B3129;
   --rail-muted: #5C6659;
   --ink: #111111;
@@ -54,7 +54,7 @@
 /* Appearance: System follows the device; Light and Dark are set on <html data-theme>. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --canvas: #1A1D19; --rail-ink: #E4E8E2; --rail-muted: #A3AC9F;
+    --canvas: #1C1B1A; --rail-ink: #E4E8E2; --rail-muted: #A3AC9F;
     --ink: #F2F2F2; --muted: #ABABAB; --faint: #808080; --rule: #2C2C2C; --rule-strong: #4A4A4A;
     --paper: #121212; --frame: #333333; --scrim: rgba(18, 18, 18, 0.88);
     --focus: #F2F2F2; --icon-filter: invert(1); --icon-filter-on-ink: none;
@@ -62,7 +62,7 @@
   }
 }
 :root[data-theme="dark"] {
-  --canvas: #1A1D19; --rail-ink: #E4E8E2; --rail-muted: #A3AC9F;
+  --canvas: #1C1B1A; --rail-ink: #E4E8E2; --rail-muted: #A3AC9F;
   --ink: #F2F2F2; --muted: #ABABAB; --faint: #808080; --rule: #2C2C2C; --rule-strong: #4A4A4A;
   --paper: #121212; --frame: #333333; --scrim: rgba(18, 18, 18, 0.88);
   --focus: #F2F2F2; --icon-filter: invert(1); --icon-filter-on-ink: none;
