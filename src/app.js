@@ -796,10 +796,14 @@ function screenRecipe(e) {
   const noun = pot.kind === "fixture";
   const missing = ["protein", "fiber", "kcal", "carbs", "fat"].filter((n) => per[n].mid == null);
   const rangeRows = ["protein", "fiber", "kcal", "fat"].map((n) => range(per[n], n) ? `${NUTRIENT_LABEL[n]} ${range(per[n], n)}` : null).filter(Boolean);
-  const saveBtn = btn(saved ? "Saved" : "Save recipe", "save", { kind: "secondary", ic: saved ? "bookmark-filled" : "bookmark", attrs: `${blocked ? "disabled" : ""} ${saved ? 'aria-describedby="saved-hint"' : ""}` });
-  const cookBtn = (wide) => btn("Start cooking", "cook", { kind: "primary", id: "start-cooking", ic: "pot", attrs: `${blocked ? "disabled" : ""} ${wide ? 'data-wide="1"' : ""}` });
   const card = required ? adaptCard(recipe, required, { required: flaggedIn(derived, avoid()) }) : opp ? adaptCard(recipe, opp) : null;
-  const exploreBtn = btn(card ? "Other ways to adapt" : "Adapt recipe", "swaps", { kind: "secondary", ic: "swap", id: "explore-swaps" });
+  // One primary button at a time: Start cooking, unless this version lists something you
+  // avoid; then the change that leaves it out leads, and cooking as written steps back.
+  const saveBtn = btn(saved ? "Saved" : "Save", "save", { kind: "secondary", ic: saved ? "bookmark-filled" : "bookmark", attrs: `${blocked ? "disabled" : ""} ${saved ? 'aria-describedby="saved-hint"' : ""}` });
+  const cookBtn = (id) => btn("Start cooking", "cook", { kind: required ? "secondary" : "primary", id, ic: "pot", attrs: blocked ? "disabled" : "" });
+  const cookRow = `<div class="pair pair--lead">${cookBtn("start-cooking")}${saveBtn}</div>
+      ${saved ? `<p class="note" id="saved-hint">This version at ${plural(e.portions, "serving")} is in Saved.</p>` : ""}
+      ${status(e.note, "save-status")}`;
   return `${appbar(e.fromSaved ? "Saved version" : "Recipe")}
   ${p ? `<figure class="hero"><span class="media media--wide" data-initial="${ini(recipe.title)}">${photo(p, { eager: true })}</span></figure>` : ""}
   <div class="screen">
@@ -814,14 +818,10 @@ function screenRecipe(e) {
     ${servingsControl(e, recipe, derived)}
 
     <section class="decide" aria-label="Adapt or cook">
-      ${card ?? ""}
+      ${required ? `${card}${cookRow}` : `${cookRow}${card ?? ""}`}
       ${!isOriginal && !required ? adaptedCard(recipe, e) : ""}
       ${isOriginal && focus && !card ? `<p class="note">No change here meets your goals. It's good as written.</p>` : ""}
-      ${isOriginal
-        ? `${exploreBtn}<div class="pair">${cookBtn(false)}${saveBtn}</div>`
-        : `${cookBtn(true)}${saveBtn}`}
-      ${saved ? `<p class="note" id="saved-hint">This version at ${plural(e.portions, "serving")} is in Saved.</p>` : ""}
-      ${status(e.note, "save-status")}
+      ${isOriginal && !card ? btn("Adapt recipe", "swaps", { kind: "secondary", ic: "swap", id: "explore-swaps" }) : ""}
       <div class="jumps" role="group" aria-label="Jump to">${btn("Ingredients", "jump", { kind: "link", a: ["ing-h"] })}${btn("Method", "jump", { kind: "link", a: ["method-h"] })}</div>
     </section>
 
@@ -853,7 +853,7 @@ function screenRecipe(e) {
       <h2 class="h2 jump-target" id="method-h" tabindex="-1">Method</h2>
       <ol class="method">${derived.steps.map((s) => `<li>${skim(s.text)}${s.added || s.changedBy.length ? ` <span class="tag">${s.added ? "New step" : "Changed"}</span>` : ""}</li>`).join("")}</ol>
       <p class="note">${isOriginal ? "As written. Not kitchen-tested yet." : "Suggested changes. Not kitchen-tested yet."}</p>
-      <div class="actions">${cookBtn(true).replace('id="start-cooking"', 'id="start-cooking-end"')}</div>
+      <div class="actions">${cookBtn("start-cooking-end")}</div>
     </section>
   </div>`;
 }
@@ -924,7 +924,7 @@ function linesList(lines) {
   const groups = [...new Set(lines.map((l) => l.group))];
   const named = groups.length > 1 || (groups[0] != null && lines.length > 1);
   const label = (g) => (g ? `Without ${ALLERGEN_FAMILIES.find((f) => f.key === g)?.label ?? g}` : "Also");
-  const li = (l) => `<li class="adapt__line${l.out ? " is-out" : ""}">${ingredientAvatar(l.item, l.text.replace(/^(Use|Add|Leave out) (more |less )?/, ""), { size: "sm" })}<span class="adapt__text">${esc(l.text)}</span>${l.qty ? `<span class="adapt__qty">${esc(l.qty)}</span>` : ""}</li>`;
+  const li = (l) => `<li class="adapt__line${l.out ? " is-out" : ""}">${ingredientAvatar(l.item, l.text.replace(/^(Use|Add|Leave out) (more |less )?/, ""), { size: "sm" })}<span class="adapt__item"><span class="adapt__text">${esc(l.text)}</span>${l.qty ? `<span class="adapt__qty">${esc(l.qty)}</span>` : ""}</span></li>`;
   return named
     ? groups.map((g) => `<div class="adapt__group"><p class="adapt__glabel">${esc(label(g))}</p><ul class="adapt__lines">${lines.filter((l) => l.group === g).map(li).join("")}</ul></div>`).join("")
     : `<ul class="adapt__lines">${lines.map(li).join("")}</ul>`;
@@ -951,8 +951,9 @@ function adaptCard(recipe, row, { required = null } = {}) {
     ${costs.length ? `<div class="adapt__facts"><p class="adapt__label">Tradeoffs</p><ul class="facts-row">${factChips(costs, "")}</ul></div>` : ""}
     <div class="adapt__changes">${n === 1 ? `<p class="adapt__label">The change</p>` : `<p class="adapt__count">${n} changes</p>`}${linesList(lines)}</div>
     <div class="adapt__actions">
-      <button type="button" class="btn btn--primary" id="adapt-apply" data-action="adapt" data-args="${args([c.option])}">${n === 1 ? "Apply this change" : "Apply these changes"}</button>
+      <button type="button" class="btn btn--${required ? "primary" : "secondary"}" id="adapt-apply" data-action="adapt" data-args="${args([c.option])}">${n === 1 ? "Apply this change" : "Apply these changes"}</button>
       <button type="button" class="btn btn--link" data-action="preview" data-args="${args([c.option])}">See full preview</button>
+      <button type="button" class="btn btn--link" id="explore-swaps" data-action="swaps" data-args="[]">Other ways to adapt</button>
     </div>
     <p class="note adapt__hint">Changes the ingredients and method below. Undo brings the original back.</p>
   </section>`;
@@ -1154,8 +1155,8 @@ function screenPreview(t) {
     <section class="section" aria-labelledby="pv-pot-h"><h2 class="h2 h2--icon" id="pv-pot-h">${icon("pot", "icon icon--h2")}In the pot</h2>
       <ul class="pot">${c.rows.length ? c.rows.map((r) => { const x = ingOf(r); const was = amount(r.before); const now = amount(r.after); return `<li class="pot__row">
         ${ingredientAvatar(x?.itemId ?? null, ingName(r), { size: "sm" })}
-        <span class="pot__name">${esc(ingName(r))}</span>
-        <span class="pot__qty">${was ? `<s>${esc(was)}</s>` : `<span class="pot__new">New</span>`}${now ? ` ${esc(now)}` : ` <span class="pot__out">Left out</span>`}</span>
+        <span class="pot__item"><span class="pot__name">${esc(ingName(r))}</span>
+        <span class="pot__qty">${was ? `<s>${esc(was)}</s>` : `<span class="pot__new">New</span>`}${now ? ` ${esc(now)}` : ` <span class="pot__out">Left out</span>`}</span></span>
       </li>`; }).join("") : `<li class="pot__row"><span class="pot__name">No ingredient changes</span></li>`}</ul>
     </section>
 
@@ -1475,7 +1476,7 @@ function screenProfile() {
       ${servingsChips()}
     </section>
 
-    <section class="p-sec" aria-labelledby="history-h">
+    <section class="p-sec p-sec--bare" aria-labelledby="history-h">
       <h2 class="visually-hidden" id="history-h">Cooking history</h2>
       <ul class="group">${linkRow("Cooking history", "history", plural(hist.length, "cook"))}</ul>
     </section>
@@ -1528,7 +1529,7 @@ function screenAbout(t) {
       <p class="body">They're estimates: not measured and not checked against a nutrition database. Each figure could be about 15% higher or lower. Where an ingredient has no value, the total shows as Unavailable rather than a guess.</p></section>
     <section class="section"><h2 class="h2">Testing</h2>
       <p class="body">The recipes are home-style versions written for this app. Neither the recipes nor the changes have been kitchen-tested yet.</p></section>
-    <section class="section"><h2 class="h2">Photos</h2><p class="note">${esc(PHOTO_CREDIT)} Credits are under Profile.</p></section>
+    <section class="section"><h2 class="h2">Photos</h2><p class="body">${esc(PHOTO_CREDIT)} Credits are under Profile.</p></section>
   </div>`;
 }
 
@@ -1641,6 +1642,28 @@ function valid(e) {
   return true;
 }
 
+/**
+ * Keeps connected phrases on one line by joining them with no-break spaces: a number and its
+ * unit ("200 g"), a range ("10 to 12 minutes"), a lead-in ("about 6 minutes"), "per serving",
+ * and a middle dot with the words before it. Visible text only, never attributes or fields.
+ */
+const NB = "\u00a0";
+const joinPhrases = (t) => t
+  .replace(/([\d¼½¾⅓⅔⅛]) (g|kg|ml|l|kcal|min|minutes?|seconds?|hours?|tsp|tbsp|cups?|cloves?|servings?|containers?|dish(?:es)?|changes|times)\b/g, `$1${NB}$2`)
+  .replace(/(\d) to (?=\d)/g, `$1${NB}to${NB}`)
+  .replace(/\b(about|for|to|of|instead of) (?=[\d¼½¾⅓⅔⅛])/gi, (m) => m.replace(/ /g, NB))
+  .replace(/\bper serving\b/g, `per${NB}serving`)
+  .replace(/ · /g, `${NB}· `);
+function keepPhrases(rootEl) {
+  const walk = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT);
+  while (walk.nextNode()) {
+    const n = walk.currentNode;
+    if (n.parentElement.closest("option, textarea")) continue;
+    const next = joinPhrases(n.data);
+    if (next !== n.data) n.data = next;
+  }
+}
+
 function render() {
   const d = draft();
   if (!stack().every(valid)) { state.drafts[state.current] = seedDraft(state.current); nav = { kind: "push" }; }
@@ -1653,6 +1676,7 @@ function render() {
   const modal = FULL.has(e.screen);
   applyTheme();
   phoneEl.innerHTML = `<div class="app${modal ? " app--modal" : ""}${e.screen === "onboard" ? " app--onboard" : ""}" data-screen="${e.screen}"><div class="statusbar" aria-hidden="true"></div>${SCREENS[e.screen](e)}${modal ? "" : tabbar()}</div>`;
+  keepPhrases(phoneEl);
   persist();
   railEl.innerHTML = rail();
 
