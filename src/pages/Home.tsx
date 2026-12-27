@@ -2,6 +2,7 @@ import { Footer } from "../components/Footer";
 import { Header } from "../components/Header";
 import { Hero } from "../components/Hero";
 import { HowItWorks } from "../components/HowItWorks";
+import { Swap } from "../components/Swap";
 import { Waitlist } from "../components/Waitlist";
 
 export function Home() {
@@ -11,6 +12,7 @@ export function Home() {
       <Header />
       <main id="main" tabIndex={-1}>
         <Hero />
+        <Swap />
         <HowItWorks />
         <Waitlist />
       </main>

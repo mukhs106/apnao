@@ -2,78 +2,73 @@
 
 The reference for every future build. `src/site.css` implements it: the values here and the variables there must match.
 
-**Scope.** This covers the marketing site. The demo at `/demo` still has its own palette, and moves to this one only when that's decided.
+**Scope.** This covers the marketing site. The demo at `/demo` keeps its own look until that's decided.
 
 ## The idea
 
-Data with cultural warmth. Ingredients are natural; nutrition is precise. Maiella, by Multiverse, draws contour lines that read as a circuit board and a mountain at once. Apnao draws rings that read as a contour map and a sliced onion.
+A quiet page with one loud moment.
 
-- One hero number per screen. It's the largest thing there.
-- The number tells a story. Name the dish and the change next to it: "Add 200 g paneer to chana palak".
-- Numbers are true. They come from the demo's engine, and say they're estimates.
+- **Quiet.** White page, big type, real food. No decoration: nothing on the page is there only to fill space.
+- **One object: the steel thali.** It opens the page and returns when someone joins the waitlist. Don't add a second symbol.
+- **One loud moment: the swap.** A full terracotta section with one huge number that rolls when you choose a swap.
+- **Numbers are true.** They come from the demo's engine, say they're estimates, and sit next to what the change costs in time.
+
+Avoid: background patterns, card grids, gradients, icons as decoration, tinted page backgrounds and green.
 
 ## Colour
 
-| Name | Hex | Use | Contrast |
-|---|---|---|---|
-| Paper | `#F6EEDF` | Page background | |
-| Surface | `#FFFBF3` | Cards, inputs, secondary buttons on hover | |
-| Ink | `#2B1A12` | Text, footer background | 14.5 on paper |
-| Muted | `#6A5446` | Secondary text | 6.1 on paper |
-| Terracotta | `#A33B1B` | **The accent.** Primary buttons, step numbers, the waitlist section, errors | 5.7 on paper, both ways |
-| Leaf | `#47683A` | **Only a number that got better.** Never a background, icon or decoration | 5.5 on paper |
-| Control | `#8C7663` | Input borders | 4.2 on surface |
-| Rule | `#E2D5BF` | Hairlines, disabled buttons | decorative |
-| Sand | `#CDBBA3` | Secondary text on ink | 8.9 on ink |
+| Name | Hex | Use |
+|---|---|---|
+| White | `#FFFFFF` | Page background. Text, inputs and the chosen swap on terracotta |
+| Terracotta | `#A33B1B` | Main buttons, links, step titles, the swap and waitlist sections |
+| Ink | `#2B1A12` | Text, footer, the button on terracotta |
 
-Colour never carries meaning alone: a gain also has its number and label.
+White on terracotta is 6.6:1. Ink on white is 16.7:1.
 
 ## Type
 
-One family, **Instrument Sans**, the same as the demo. It has a width axis, so display and body can contrast without a second typeface.
+Two typefaces from the Indian Type Foundry, one weight each. Contrast comes from the face and the size, never from extra weights.
 
-| Role | Size | Weight | Width | Line height |
-|---|---|---|---|---|
-| Hero number | 144 to 224px | 700 | 75% | 0.85 |
-| Headline (h1) | 40 to 64px | 700 | 85% | 1.1 |
-| Section title (h2) | 32 to 48px | 700 | 85% | 1.1 |
-| Step number | 96px | 700 | 75% | 0.85 |
-| Lead, card title | 20px | 400 / 600 | 100% | 1.5 / 1.3 |
-| Body | 17px | 400 | 100% | 1.5 |
-| Note | 15px | 400 | 100% | 1.5 |
+| Role | Font | Size |
+|---|---|---|
+| Hero number | Clash Display 600 | 144 to 272px |
+| h1 | Clash Display 600 | 48 to 96px |
+| h2 | Clash Display 600 | 40 to 72px |
+| h3, wordmark | Clash Display 600 | 28 to 36px |
+| Lead | Satoshi 400 | 20 to 24px |
+| Body, buttons | Satoshi 400 | 18px |
+| Note | Satoshi 400 | 16px |
 
-Weights: 400, 600 and 700. Sizes are in rem, so they follow the reader's text size.
+Clash Display has a line height of 1 and -0.02em letter spacing. Satoshi has a line height of 1.5. Sizes are in rem, so they follow the reader's text size, and very narrow screens cap them.
 
-## Spacing and shape
+**Loading.** Fontshare, the foundry's own service, delivers both. Don't commit the font files: the licence doesn't allow sharing them through a repository, and this one is public.
 
-One scale, in px: **4, 8, 12, 16, 24, 32, 48, 64, 96, 128**. Nothing in between.
+## Layout
 
-- Section padding: 96 on phones, 128 on desktop. Card padding: 32.
-- Tap targets are at least 44px. Buttons and inputs are 52px.
-- Corners: 12px for controls, 24px for cards.
+- One spacing scale, in px: **4, 8, 12, 16, 24, 32, 48, 64, 96**.
+- One focal point per section.
+- The same gap above and below a section title: 64 on phones, 96 on desktop.
+- Details sit right next to what they describe.
+- Text is left-aligned. Keep phrases like "3 minutes longer" on one line.
 
-## Rings
+## Shape
 
-`src/components/Rings.tsx` draws them from one formula: concentric curves that drift a little from ring to ring, like onion layers or contour lines.
+- Buttons, inputs and swap choices are full pills, 60px tall. Every tap target is at least 44px.
+- Dish photos are round, like a plate.
 
-- Background texture only, behind numbers or on a full-colour section. 1.5px lines.
-- Faint enough that text on top stays easy to read.
-- Never filled, labelled or drawn as a recognisable vegetable.
+## Buttons
+
+One filled button per section. The secondary action is an underlined link, never a second button.
 
 ## Motion
 
 - **200ms**, `cubic-bezier(0.2, 0.9, 0.3, 1.15)`: a small overshoot, then rest.
-- Staggers are 60ms.
-- Every movement says something. There are three:
-  - The hero number rolls from the old value to the new one, digit by digit.
+- Every movement says something:
+  - The number rolls when the swap changes, and once when it's first seen.
   - Buttons press in when pressed.
-  - Joining the waitlist opens the rings outwards around a tick.
+  - Joining the waitlist sets the thali down.
 - With Reduce Motion on, everything shows its final state at once.
-
-## Buttons
-
-Two styles, one size. Primary is solid terracotta. Secondary is outlined ink. One primary per section.
 
 ## Words
 
-Sentence case, plain and warm. Say what changed, then what it costs: "9 g more protein, 3 min longer".
+Sentence case, plain and warm. Say what changed, then what it costs: "9 g more. Takes 3 minutes longer."
