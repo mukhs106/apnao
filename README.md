@@ -24,6 +24,14 @@ Open http://localhost:5173/apnao/. Demo checkpoints have their own links: `/apna
 
 `.github/workflows/deploy.yml` builds and publishes the site on every push to `main` or `app01-demo`. It needs the Pages source set to GitHub Actions. Supabase's address and publishable key are in the workflow; both are public by design.
 
+### Design
+
+`src/design-language.md` defines the site's colours, type, spacing and motion. Read it before changing the homepage.
+
+### Analytics
+
+PostHog receives two events, `waitlist_form_viewed` and `waitlist_signup` (with the length of the cooking note, never its text). It sets no cookies. Without a real `VITE_POSTHOG_KEY`, it never loads. The live site reads that key from a repository variable. An EU project also needs its address changed in `index.html`'s Content Security Policy.
+
 ### Waitlist
 
 The form saves to a Supabase table. Put `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in `.env.local`, which git ignores; they're read at build time. Apply both files in `supabase/migrations/`: the first creates the table, and the second limits the public key to adding rows. Without the second, anyone can read the list. If the Supabase project changes, update its address in the Content Security Policy in `index.html` too.
