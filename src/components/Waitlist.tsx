@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { track } from "../lib/analytics";
 import { cleanEmail, cleanNote, isEmail, joinWaitlist, NOTE_MAX } from "../lib/waitlist";
+import { Rings } from "./Rings";
 
 const COOLDOWN_MS = 5000;
 type Status = "idle" | "sending" | "invalid" | "failed" | "joined";
@@ -8,10 +10,24 @@ export function Waitlist() {
   const [status, setStatus] = useState<Status>("idle");
   const [coolingDown, setCoolingDown] = useState(false);
   const emailRef = useRef<HTMLInputElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
   const timer = useRef<number | undefined>(undefined);
   const disabled = status === "sending" || coolingDown;
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        observer.disconnect();
+        track("waitlist_form_viewed");
+      },
+      { threshold: 0.25 },
+    );
+    observer.observe(sectionRef.current!);
+    return () => observer.disconnect();
+  }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -33,13 +49,15 @@ export function Waitlist() {
     try {
       await joinWaitlist(email, note);
       setStatus("joined");
+      track("waitlist_signup", { cooking_note_length: note.length });
     } catch {
       setStatus("failed");
     }
   }
 
   return (
-    <section className="waitlist" id="waitlist" aria-labelledby="waitlist-title">
+    <section className="waitlist" id="waitlist" aria-labelledby="waitlist-title" ref={sectionRef}>
+      <Rings count={18} className="waitlist__rings" />
       <div className="wrap waitlist__inner">
         <h2 id="waitlist-title">Be first to cook with Apnao</h2>
         <div className="waitlist__card">
@@ -72,7 +90,15 @@ export function Waitlist() {
             </form>
           )}
           <div role="status">
-            {status === "joined" && <p className="message">You're on the list. We'll be in touch.</p>}
+            {status === "joined" && (
+              <div className="joined">
+                <div className="joined__mark">
+                  <Rings count={6} />
+                  <svg className="joined__tick" viewBox="0 0 48 48" aria-hidden="true"><path d="M13 25l8 8 15-18" /></svg>
+                </div>
+                <p>You're on the list. We'll be in touch.</p>
+              </div>
+            )}
             {status === "failed" && <p className="message">Something went wrong. Please try again.</p>}
           </div>
         </div>
