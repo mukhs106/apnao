@@ -22,7 +22,7 @@ Open http://localhost:5173/apnao/. Demo checkpoints have their own links: `/apna
 
 ### Deploy
 
-`.github/workflows/deploy.yml` builds and publishes the site on every push to `main` or `app01-demo`. It needs the Pages source set to GitHub Actions, and a repository secret named `VITE_SUPABASE_ANON_KEY`.
+`.github/workflows/deploy.yml` builds and publishes the site on every push to `main` or `app01-demo`. It needs the Pages source set to GitHub Actions. Supabase's address and publishable key are in the workflow; both are public by design.
 
 ### Waitlist
 

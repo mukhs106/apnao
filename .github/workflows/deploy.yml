@@ -25,16 +25,12 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      # .env.local isn't in the repo, so the waitlist needs its key here:
-      # Settings → Secrets and variables → Actions → New repository secret → VITE_SUPABASE_ANON_KEY
-      - name: Check the waitlist key
-        env:
-          KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
-        run: if [ -z "$KEY" ]; then echo "::warning::VITE_SUPABASE_ANON_KEY isn't set, so waitlist signups will fail."; fi
       - run: npm run build
+        # The publishable key is public by design: every visitor's browser receives it, and row-level
+        # security limits it to adding signups. Never put a secret or service_role key here.
         env:
           VITE_SUPABASE_URL: https://rxmfhstbhkzbxghqcwjd.supabase.co
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          VITE_SUPABASE_ANON_KEY: sb_publishable_BThMcrfwpYWue5FouIPZBw_YiXBNVSf
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
