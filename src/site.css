@@ -24,8 +24,9 @@
 
   --s-1: 0.25rem; --s-2: 0.5rem; --s-3: 0.75rem; --s-4: 1rem; --s-5: 1.5rem;
   --s-6: 2rem; --s-7: 3rem; --s-8: 4rem; --s-9: 6rem; --s-10: 9rem;
-  /* Film grain at 10%, drawn at half size so it stays fine. Hero and swap tiles only. */
-  --grain: url("/images/illustrations/grain.webp") 0 0 / 160px;
+  /* Even film grain, 12% at most. Coloured sections and the swap tiles only, never text. */
+  --grain: url("/images/grain.svg") 0 0 / 240px;
+  --drawing: clamp(5.25rem, 12vw, 9rem); /* what each swap tile is topped with */
   --section: 3.5rem;
   --gutter: var(--s-5);
   --target: 2.75rem;
@@ -80,12 +81,10 @@ main:focus { outline: none; }
   display: inline-flex; align-items: center; justify-content: center;
   min-height: var(--control-h); padding: var(--s-2) var(--s-6);
   border: 0; border-radius: var(--pill); background: var(--primary); color: var(--ink);
-  font: inherit; font-weight: 500; text-align: center; text-decoration: none; cursor: pointer;
+  font: 600 1.125rem/1.2 var(--title); text-align: center; text-decoration: none; cursor: pointer;
   transition: transform var(--quick) var(--settle);
 }
 .button:hover { background: #ff7a56; }
-.button--ink { background: var(--ink); color: var(--paper); }
-.button--ink:hover { background: #35322d; }
 .button:active:not(:disabled) { transform: scale(0.96); }
 .button:focus-visible { border-radius: var(--pill); }
 .button:disabled { opacity: 0.6; cursor: not-allowed; }
@@ -93,28 +92,46 @@ main:focus { outline: none; }
 /* Header sits on the yellow half of the hero */
 .header { position: absolute; inset: 0 0 auto; z-index: 1; padding-block: var(--s-4); }
 
-/* Hero: the thali is the picture. It runs off the bottom, like a plate pulled up to the table. */
-.hero { overflow: clip; background: var(--grain), var(--accent) url("/images/fields/hero.webp") right top / 190% auto no-repeat; }
-.hero__inner { display: grid; }
-.hero__text { padding-top: 6.5rem; }
+/* Hero: a lit yellow surface with the plate turning on it, running off the right and the bottom. */
+.hero { position: relative; overflow: clip; background: var(--grain), radial-gradient(90% 110% at 6% 0%, #fad98f 0%, transparent 62%), radial-gradient(85% 100% at 100% 100%, #f08c4e 0%, transparent 70%), var(--accent); }
+.hero__inner { pointer-events: none; }
+.hero__text { position: relative; z-index: 2; padding-top: 6.5rem; }
+.hero__text .button { pointer-events: auto; }
 .hero .lead { max-width: 25rem; margin-block: var(--s-5) var(--s-6); }
-.hero__thali { justify-self: center; width: min(34rem, 112vw); max-width: none; margin: var(--s-7) -10vw -28%; animation: land 700ms var(--settle) backwards 150ms; }
-@keyframes land { from { transform: translateY(-2.5rem) rotate(-12deg); opacity: 0; } }
 
-/* Swap: the dish, what you add to it, then three versions side by side */
+/* The box is the part you see. The plate is bigger than it, and fades out just before the edges. */
+.thali { position: relative; --plate: 118vw; height: 84vw; margin-top: var(--s-6); }
+.thali__crop { position: absolute; inset: 0; overflow: clip; mask: linear-gradient(to left, transparent, #000 16%), linear-gradient(to top, transparent, #000 22%); mask-composite: intersect; }
+.thali__plate { position: relative; left: 2vw; width: var(--plate); animation: turn 14s linear infinite; }
+@keyframes turn { to { rotate: 1turn; } }
+.is-open .thali__plate { animation-play-state: paused; }
+@media (hover: hover) { .thali:hover .thali__plate { animation-play-state: paused; } }
+.thali__plate img { width: 100%; }
+.thali__zones { position: absolute; inset: 0; width: 100%; height: 100%; }
+.thali__zone { fill: transparent; cursor: pointer; }
+.thali__zone:focus { outline: none; }
+.thali__zone:focus-visible { stroke: var(--ink); stroke-width: 3; }
+.thali__light { mix-blend-mode: screen; }
+.thali__dim { fill: #5a2c08; mix-blend-mode: multiply; }
+.thali__light, .thali__dim { opacity: 0; pointer-events: none; transition: opacity 350ms; }
+.thali__light.is-on { opacity: 1; }
+.is-open .thali__dim { opacity: 0.22; }
+.thali__card { position: absolute; z-index: 3; display: grid; align-content: start; justify-items: start; height: 118px; gap: var(--s-1); padding: var(--s-4); border-radius: 14px; background: var(--tile); font-size: 1rem; line-height: 1.35; pointer-events: none; animation: rise 260ms var(--settle); }
+.thali__card::after { content: ""; position: absolute; top: calc(100% - 1px); left: var(--point); translate: -50% 0; border: 10px solid transparent; border-top-color: var(--tile); border-bottom: 0; }
+.thali__card .badge { display: inline-block; margin-top: var(--s-2); }
+.thali__dish { font: 600 1.375rem/1.1 var(--title); letter-spacing: -0.01em; }
+@keyframes rise { from { opacity: 0; translate: 0 0.5rem; } }
+
+/* Swap: what you add, then what it gets you, three versions side by side */
 .swap { padding-block: var(--section); background: var(--warm); }
-.eyebrow { font: 500 0.75rem/1.3 var(--body); letter-spacing: 0.1em; text-transform: uppercase; }
-.swap__dish { position: relative; margin-top: var(--s-5); }
-.swap__photo { width: 100%; height: 40vh; min-height: 17rem; object-fit: cover; object-position: 62% 58%; }
-.swap__drop { position: absolute; inset: 0; }
-.swap__drop img { position: absolute; right: var(--gutter); bottom: -2.75rem; width: clamp(8rem, 19vw, 16rem); rotate: -6deg; animation: land 420ms var(--settle) backwards; }
-.swap__drop img + img { right: calc(var(--gutter) + clamp(9rem, 24vw, 21rem)); bottom: 34%; width: clamp(4rem, 8vw, 7rem); rotate: 14deg; animation-delay: 90ms; }
-.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); margin-top: 7rem; }
-.tile { position: relative; display: grid; align-content: start; gap: var(--s-2); padding: 2.75rem clamp(0.5rem, 3vw, 0.75rem) var(--s-4); border: 1.5px solid var(--line); border-radius: 14px; background: var(--grain), var(--tile); cursor: pointer; transition: border-color var(--quick), background-color var(--quick); }
+.section__sub { max-width: 34rem; margin-top: var(--s-4); }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); margin-top: calc(var(--drawing) * 0.72 + var(--s-7)); }
+.tile { position: relative; display: grid; align-content: start; gap: var(--s-2); padding: calc(var(--drawing) * 0.28 + var(--s-3)) clamp(0.5rem, 3vw, 0.75rem) var(--s-4); border: 1.5px solid var(--line); border-radius: 14px; background: var(--grain), var(--tile); cursor: pointer; transition: border-color var(--quick), background-color var(--quick); }
 .tile:hover { border-color: var(--muted); }
 .tile:has(:checked) { border-color: var(--primary); background-color: color-mix(in srgb, var(--primary) 6%, var(--tile)); box-shadow: inset 0 0 0 1.5px var(--primary); }
 .tile:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; }
-.tile__drawing { position: absolute; left: clamp(0.375rem, 2.6vw, 0.625rem); bottom: calc(100% - 2.125rem); width: 64px; }
+.tile__drawing { position: absolute; left: clamp(0rem, 1vw, 0.75rem); bottom: calc(100% - var(--drawing) * 0.28); width: var(--drawing); transition: transform var(--quick) var(--settle); }
+.tile:has(:checked) .tile__drawing { transform: translateY(-8%) rotate(-6deg) scale(1.06); }
 .tile__name { color: var(--muted); font-size: 0.9375rem; line-height: 1.3; }
 .tile__protein { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); min-height: 4.25rem; align-content: start; font: 600 clamp(1.75rem, 9vw, 2.25rem)/1 var(--title); letter-spacing: -0.01em; white-space: nowrap; }
 .badge { padding: 0.1875rem 0.625rem; border-radius: var(--pill); background: var(--accent); font: 500 0.875rem/1.3 var(--body); letter-spacing: 0; }
@@ -123,23 +140,44 @@ main:focus { outline: none; }
 .bar::before { content: ""; width: var(--was); background: var(--ink); }
 .bar::after { content: ""; width: var(--more); background: var(--primary); }
 .tile__tradeoff { color: var(--muted); font-size: 0.8125rem; line-height: 1.4; }
-.swap__context { max-width: 24em; margin-top: var(--s-6); font: 600 var(--text-xl)/1.15 var(--title); letter-spacing: -0.015em; text-wrap: balance; }
-.swap__note { margin-top: var(--s-4); color: var(--muted); font-size: 0.8125rem; }
+.swap__context { margin-top: var(--s-6); font-size: 1rem; }
+.swap__note { margin-top: var(--s-1); color: var(--muted); font-size: 0.8125rem; }
 
-/* How it works. Each phone has a solid black body, so its screen never runs into the page. */
-.how { padding-block: var(--section); overflow: clip; }
-.how__head { display: grid; justify-items: start; gap: var(--s-5); }
-.steps { display: grid; grid-auto-flow: column; grid-auto-columns: min(17rem, 72vw); gap: var(--s-5); margin-top: var(--s-7); padding-inline: var(--gutter); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); scrollbar-width: none; }
-.steps::-webkit-scrollbar { display: none; }
-.steps:focus-visible { outline-offset: -3px; }
-.steps li { scroll-snap-align: start; }
-.steps h3 { margin-top: var(--s-5); }
-.steps p { margin-top: var(--s-2); }
-.phone { padding: 0.5rem; border-radius: 2.5rem; background: var(--ink); }
-.phone img { width: 100%; border-radius: 2rem; }
+/* How it works: white, with warm colour rising out of the bottom edge under a heavier grain */
+.how { position: relative; isolation: isolate; padding-block: var(--section); overflow: clip; }
+.how::before { content: ""; position: absolute; z-index: -1; inset: 64% 0 0; background: var(--grain), url("/images/grain.svg") 90px 60px / 240px, radial-gradient(75% 100% at 62% 112%, #f08c4e 0%, #f3b866 38%, transparent 100%); mask-image: linear-gradient(transparent, #000 60%); }
+.how__inner { display: grid; gap: var(--s-7); justify-items: start; }
+.how .button { margin-top: var(--s-6); }
+.steps { margin-top: var(--s-6); }
+.steps li { position: relative; }
+/* The line between two steps: solid once you are past it, dashed until then */
+.steps li:not(:last-child)::before { content: ""; position: absolute; left: calc(1.25rem - 1px); top: 3.5rem; bottom: -0.75rem; border-left: 2px dashed #b3aaa0; }
+.steps .is-done:not(:last-child)::before { border-left: 2px solid var(--primary); }
+.steps button { display: grid; grid-template-columns: 2.5rem 1fr; gap: var(--s-4); width: 100%; padding: var(--s-3) 0 var(--s-5); border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.steps__icon { position: relative; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border: 1.5px solid #b3aaa0; border-radius: 50%; background: var(--paper); transition: background var(--quick), border-color var(--quick); }
+.is-done .steps__icon { border-color: var(--primary); }
+.is-on .steps__icon { border-color: var(--primary); background: var(--primary); }
+.steps__text { display: grid; gap: var(--s-1); }
+.steps__action { font: 600 var(--text-xl)/1.1 var(--title); letter-spacing: -0.02em; }
+.steps button:hover .steps__action { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.18em; }
+/* A solid black body, so the screen never runs into the page */
+.phone { justify-self: center; width: min(20rem, 100%); padding: 0.5rem; border-radius: 2.75rem; background: var(--ink); }
+.phone img { width: 100%; aspect-ratio: 784 / 1696; border-radius: 2.25rem; background: var(--paper); animation: show 300ms; }
+@keyframes show { from { opacity: 0; } }
+
+/* Featured swaps: a photo to the card's edges, then the dish, the swap and what it does */
+.featured { padding-block: var(--section); background: var(--warm); }
+.cards { display: grid; gap: var(--s-5); margin-top: var(--s-7); }
+.card { overflow: hidden; border: 1.5px solid var(--line); border-radius: 14px; background: var(--tile); }
+.card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.card__text { padding: var(--s-5); }
+.card__text h3 + p { margin-top: var(--s-2); }
+.card__result { margin-top: var(--s-5); }
+.card__result strong { display: block; font: 600 3.25rem/1 var(--title); letter-spacing: -0.02em; }
+.card__tradeoff { margin-top: var(--s-1); color: var(--muted); font-size: 1rem; }
 
 /* Waitlist */
-.waitlist { background: var(--pink); }
+.waitlist { background: var(--grain), radial-gradient(80% 120% at 0% 0%, #f6c3da 0%, transparent 65%), radial-gradient(80% 120% at 100% 100%, #d9679a 0%, transparent 70%), var(--pink); }
 .waitlist__inner { position: relative; padding-block: var(--section); }
 .waitlist__text { display: grid; gap: var(--s-6); max-width: 36rem; }
 .waitlist__cuts { display: flex; gap: var(--s-5); margin-bottom: var(--s-6); }
@@ -158,27 +196,32 @@ main:focus { outline: none; }
 
 @media (min-width: 40rem) {
   .tiles { gap: var(--s-5); }
-  .tile { padding: 3rem var(--s-5) var(--s-5); }
-  .tile__drawing { left: 1.25rem; }
+  .tile { padding-inline: var(--s-5); padding-bottom: var(--s-5); }
+  .tile__drawing { left: 0.875rem; }
   .tile__protein { min-height: 0; }
   .form__row { grid-template-columns: minmax(0, 1fr) auto; gap: 0; padding: var(--s-2); border-radius: var(--pill); background: var(--paper); }
 }
 @media (min-width: 900px) {
-  :root { --section: 5rem; --gutter: var(--s-8); }
+  :root { --section: 5rem; --gutter: 5rem; }
   .header { padding-block: var(--s-6); }
   .footer__inner { grid-template-columns: 1fr auto 1fr; align-items: center; padding-block: 5rem; }
   .footer__legal { text-align: right; }
 }
 /* Text beside the plate as soon as both fit, so tablets never get a stacked page */
 @media (min-width: 700px) {
-  .hero { background-size: 160px, cover; }
-  .hero__inner { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: center; min-height: min(46rem, 88vh, 66vw); }
-  .hero__text { padding-block: 7rem 5rem; }
-  .hero h1 { font-size: clamp(2.75rem, 6.1vw, 5.5rem); }
-  .hero__thali { justify-self: start; width: clamp(28rem, 58vw, 54rem); margin: 0 0 -14% 1vw; }
-  .how__head { grid-template-columns: 1fr auto; align-items: end; }
-  .steps { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.5rem, 5vw, 5rem); max-width: 84rem; margin: var(--s-8) auto 0; overflow: visible; }
-  .phone { max-width: 20rem; }
+  .hero__inner { display: grid; align-items: center; min-height: clamp(32rem, 62vw, 50rem); }
+  .hero__text { width: 46%; padding-block: 7rem 5rem; }
+  .hero h1 { font-size: clamp(2.75rem, 6vw, 5.5rem); }
+  /* About half the hero, melting into the yellow where it runs off the right and the bottom */
+  .thali { position: absolute; inset: 8% 0 0 max(51%, 100% - 56rem); --plate: clamp(29rem, 60vw, 64rem); height: auto; margin: 0; }
+  .thali__plate { left: 0; }
+  .how__inner { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; }
+  .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 700px) and (max-width: 1000px) {
+  .card__text { padding: var(--s-4); }
+  .card__text h3 { font-size: 1.5rem; }
+  .card__result strong { font-size: 2.5rem; }
 }
 /* Only once there is clear room beside the form */
 @media (min-width: 1200px) {

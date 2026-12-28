@@ -61,7 +61,7 @@ A field is a coloured background. Each is **one flat colour with one ingredient 
 
 - Clash Grotesk 600 for headings and numbers. Switzer 400 and 500 for everything else. Both from Fontshare.
 - The swap number is the largest thing on its screen: about 112px in the app, 300px on desktop.
-- Hindi is written in Roman letters ("Aaj kya banega?"). No Devanagari.
+- Hindi is written in Roman letters (palak, chana). No Devanagari.
 
 ## Shape
 

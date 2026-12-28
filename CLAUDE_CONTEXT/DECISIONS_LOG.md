@@ -25,3 +25,8 @@ The entries below replace any above that disagree with them.
 2026-12-27 — Swap section: the ingredient you pick lands on the dish, and each tile has a bar on one shared scale.
 2026-12-27 — Demo recipe screen: the version picker shows each ingredient and its number. The panel leads with the change (+9 g), then before and after bars, then the cost (time, allergens).
 2026-12-27 — Demo font: Clash Grotesk semibold, to match the website.
+2026-12-27 — Hero thali turns once every 14 seconds and its katoris are interactive. It stops on hover, and for anyone who asks for less motion.
+2026-12-27 — "See what changes" label removed. Swap section is headed "Pick your version", with no food photo, so chana masala isn't shown twice.
+2026-12-27 — Fourth section added: three featured swaps.
+2026-12-27 — App home: greeting, today's protein, "Cook this tonight", browse by dish, "Your saved". "Aaj kya banega?" removed.
+2026-12-27 — Platform: iOS first. Dish names stay in their original language.

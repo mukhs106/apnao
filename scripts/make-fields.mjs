@@ -1,17 +1,15 @@
 /* global Image, OffscreenCanvas, ImageData, document -- draw() runs in the browser page */
 // Makes the coloured backgrounds ("fields"): a flat colour with one ingredient drawing blown up,
-// blurred and turned to grain. The demo's use its own drawings and a loose "spray" grain. The
-// website's is smooth: its film grain is laid over it in site.css, so it stays fine on any screen.
+// blurred and turned to loose "spray" grain. Only the demo uses them: the website's gradients are in site.css.
 // Run `npm run fields` after replacing a drawing, so the backgrounds follow it.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { withChrome } from "./chrome.mjs";
 
-const PUBLIC = new URL("../public/", import.meta.url).pathname;
-const DEMO = { from: `${PUBLIC}demo/assets/images/cut/`, to: `${PUBLIC}demo/assets/images/fields/` };
-const SITE = { from: `${PUBLIC}images/illustrations/`, to: `${PUBLIC}images/fields/`, smooth: true };
+const IMAGES = new URL("../public/demo/assets/images/", import.meta.url).pathname;
+const FROM = `${IMAGES}cut/`, TO = `${IMAGES}fields/`;
 
 const HALDI = "#ffc64f", PINK = "#f7abc9", STEEL = "#aed8f3", CREAM = "#fff0d2", LIME = "#d3e88f", CORAL = "#f99b7c";
-const TALL = [430, 900], WIDE = [1440, 840], TILE = [240, 240];
+const TALL = [430, 900], TILE = [240, 240];
 // x and y are where the ingredient's centre sits (0 to 1), size is relative to the longer side.
 const put = (name, x, y, size, rot = 0, blur = 26, reach = 46) => ({ name, x, y, size, rot, blur, reach });
 const FIELDS = {
@@ -33,13 +31,9 @@ const FIELDS = {
   "tile-leaf": [TILE, HALDI, put("spinach", 1.05, 0.08, 1.7, 200, 24, 44)],
   "tile-chana": [TILE, PINK, put("chickpeas", 1.05, -0.02, 1.7, 20, 26, 44)],
 };
-// Colours sampled from the illustrations: see CLAUDE_CONTEXT/DESIGN.md
-const SITE_FIELDS = {
-  hero: [WIDE, "#edb151", { ...put("onion", 0.98, 0.06, 0.74, 0, 50), strength: 0.8 }],
-};
 
 /** Runs in the page. Spray takes every pixel from a random nearby point, so edges break into loose grain. */
-async function draw({ w, h, base, src, x, y, size, rot, blur, reach, strength = 1, smooth }) {
+async function draw({ w, h, base, src, x, y, size, rot, blur, reach }) {
   const image = new Image();
   image.src = src;
   await image.decode();
@@ -47,7 +41,6 @@ async function draw({ w, h, base, src, x, y, size, rot, blur, reach, strength = 
   const ctx = new OffscreenCanvas(W, H).getContext("2d");
   ctx.fillStyle = base;
   ctx.fillRect(0, 0, W, H);
-  ctx.globalAlpha = strength;
   ctx.filter = `blur(${blur}px)`;
   ctx.translate(pad + x * w, pad + y * h);
   ctx.rotate((rot * Math.PI) / 180);
@@ -57,13 +50,6 @@ async function draw({ w, h, base, src, x, y, size, rot, blur, reach, strength = 
   let seed = 7; // the same grain every run
   const random = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
   for (let py = 0; py < h; py++) for (let px = 0; px < w; px++) {
-    if (smooth) {
-      // One step of noise either way keeps the soft edge from showing bands.
-      const i = ((py + pad) * W + px + pad) * 4, o = (py * w + px) * 4, n = random() * 3 - 1.5;
-      for (let c = 0; c < 3; c++) out.data[o + c] = from[i + c] + n;
-      out.data[o + 3] = 255;
-      continue;
-    }
     const angle = random() * 2 * Math.PI, r = reach * 0.45 * Math.sqrt(-2 * Math.log(1 - random() * 0.985));
     const i = (Math.round(py + pad + Math.sin(angle) * r) * W + Math.round(px + pad + Math.cos(angle) * r)) * 4, o = (py * w + px) * 4;
     out.data[o] = from[i]; out.data[o + 1] = from[i + 1]; out.data[o + 2] = from[i + 2]; out.data[o + 3] = 255;
@@ -73,15 +59,13 @@ async function draw({ w, h, base, src, x, y, size, rot, blur, reach, strength = 
   return canvas.toDataURL("image/webp", 0.82);
 }
 
+mkdirSync(TO, { recursive: true });
 await withChrome(async (run) => {
-  for (const [set, fields] of [[DEMO, FIELDS], [SITE, SITE_FIELDS]]) {
-    mkdirSync(set.to, { recursive: true });
-    for (const [file, [[w, h], base, { name, ...at }]] of Object.entries(fields)) {
-      const src = `data:image/webp;base64,${readFileSync(`${set.from}${name}.webp`, "base64")}`;
-      const url = await run(`(${draw})(${JSON.stringify({ w, h, base, src, ...at, smooth: set.smooth })})`);
-      const data = Buffer.from(url.split(",")[1], "base64");
-      writeFileSync(`${set.to}${file}.webp`, data);
-      console.log(`${file} ${Math.round(data.length / 1024)} KB`);
-    }
+  for (const [file, [[w, h], base, { name, ...at }]] of Object.entries(FIELDS)) {
+    const src = `data:image/webp;base64,${readFileSync(`${FROM}${name}.webp`, "base64")}`;
+    const url = await run(`(${draw})(${JSON.stringify({ w, h, base, src, ...at })})`);
+    const data = Buffer.from(url.split(",")[1], "base64");
+    writeFileSync(`${TO}${file}.webp`, data);
+    console.log(`${file} ${Math.round(data.length / 1024)} KB`);
   }
 });

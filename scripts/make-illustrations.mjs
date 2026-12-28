@@ -156,21 +156,6 @@ async function render(svgText, size, grain) {
   ctx.putImageData(data, 0, 0);
   return canvas.toDataURL("image/webp", 0.86);
 }
-/** Runs in the page: the grain alone, as see-through dark brown and white specks. Shown at half size, so it stays fine on sharp screens. */
-function grainTile(size, grain) {
-  const canvas = Object.assign(document.createElement("canvas"), { width: size, height: size });
-  const ctx = canvas.getContext("2d"), data = ctx.createImageData(size, size);
-  let s = 7;
-  const random = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
-  for (let i = 0; i < data.data.length; i += 4) {
-    const n = random() * 2 - 1;
-    data.data.set(n > 0 ? [255, 255, 255] : [90, 44, 8], i);
-    data.data[i + 3] = Math.round(Math.abs(n) * 6) / 6 * 255 * grain;
-  }
-  ctx.putImageData(data, 0, 0);
-  return canvas.toDataURL("image/webp", 1);
-}
-
 mkdirSync(OUT, { recursive: true });
 const ART = { leaf: [leaf(), 480], onion: [onion(), 480], tomato: [tomato(), 480], paneer: [paneer(), 480], tofu: [tofu(), 480], thali: [thali(), 1200] };
 await withChrome(async (run) => {
@@ -179,5 +164,4 @@ await withChrome(async (run) => {
     console.log(name);
   };
   for (const [name, [art, size]] of Object.entries(ART)) await save(name, `(${render})(${JSON.stringify(art)}, ${size}, ${GRAIN})`);
-  await save("grain", `(${grainTile})(320, ${GRAIN})`);
 });

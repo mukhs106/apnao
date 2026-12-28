@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240">
+  <!-- Film grain: fine, even specks, warm dark and white, each at 12% at most. The tile's edges join up. -->
+  <filter id="dark" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="1.73" numOctaves="3" seed="3" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0.35 0 0 0 0 0.14 0 0 0 0 0.05 5 0 0 0 -2.4"/></filter>
+  <filter id="light" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="1.73" numOctaves="3" seed="11" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 5 0 0 0 -2.4"/></filter>
+  <rect width="240" height="240" filter="url(#dark)" opacity="0.12"/>
+  <rect width="240" height="240" filter="url(#light)" opacity="0.12"/>
+</svg>
