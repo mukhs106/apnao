@@ -17,15 +17,7 @@ let client: Promise<PostHog | null> = Promise.resolve(null);
 export function initAnalytics(): void {
   const key = import.meta.env.VITE_POSTHOG_KEY;
   const host = import.meta.env.VITE_POSTHOG_HOST;
-  if (!key?.startsWith("phc_") || !host) {
-    if (import.meta.env.DEV) {
-      const missing = !key?.startsWith("phc_") ? "VITE_POSTHOG_KEY" : "VITE_POSTHOG_HOST";
-      throw new Error(
-        `${missing} variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once ${missing} is configured`,
-      );
-    }
-    return;
-  }
+  if (!key?.startsWith("phc_") || !host) return;
   // The build that never loads code from elsewhere, fetched separately so the page doesn't wait for it.
   // The logs extension comes from the extension bundles, since the slim build ships without it.
   client = Promise.all([import("posthog-js/dist/module.slim.no-external"), import("posthog-js/dist/extension-bundles")])
