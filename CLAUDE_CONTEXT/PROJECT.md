@@ -7,5 +7,12 @@ Goal: reach product-market fit at 500 users with 30% returning weekly.
 Core promise: hit your protein goals in the South Asian food you already cook.
 
 Stack: React + Vite + TypeScript. Supabase for waitlist. PostHog for analytics.
-Fonts: Clash Display (headlines), Switzer (body). Both from Fontshare.
-Repo: mukhs106/apnao on GitHub. Deployed to GitHub Pages.
+Fonts: Clash Grotesk (medium or semibold weight only — never bold). Switzer (body).
+Repo: mukhs106/apnao on GitHub. Deployed to GitHub Pages via GitHub Actions.
+
+## People and business
+- Founder: Suhani Mukherjee
+- Platform: iOS first
+
+## Language
+- Dish names stay in their original language: palak paneer, chana masala, dal makhani. Never translate them

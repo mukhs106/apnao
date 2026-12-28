@@ -1,5 +1,6 @@
-// Draws the website's own ingredient illustrations into public/images/illustrations/: leaf, onion, thali.
-// Cut-paper shapes with film grain: the same fine grain over the whole drawing, never heavier at an edge.
+// Draws the website's own ingredient illustrations into public/images/illustrations/.
+// Flat cut-paper shapes with film grain at 10%: fine, and the same all over.
+// Also makes grain.webp, the same grain as a see-through tile for the hero and the swap tiles.
 // The demo keeps its own drawings in public/demo/assets/images/cut/. Run with `npm run illustrations`.
 // Placeholders until the founder's hand-drawn versions replace them.
 /* global Image, document -- render() runs in the browser page */
@@ -21,8 +22,6 @@ function round(cx, cy, r, sides, uneven = 0.02, turn = 0) {
 const pts = (points) => points.map((p) => p.map((n) => n.toFixed(1)).join()).join(" ");
 const shift = (points, dx, dy) => points.map(([x, y]) => [x + dx, y + dy]);
 const poly = (points, fill, extra = "") => `<polygon points="${typeof points === "string" ? points : pts(points)}" fill="${fill}" ${extra}/>`;
-/** A gradient from the top left (light) to the bottom right (dark). */
-const fade = (id, ...stops) => `<linearGradient id="${id}" x1=".12" y1=".08" x2=".88" y2=".92">${stops.map((c, i) => `<stop offset="${i / (stops.length - 1)}" stop-color="${c}"/>`).join("")}</linearGradient>`;
 const svg = (defs, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="800" height="800"><defs>${defs}</defs>${body}</svg>`;
 
 function leaf() {
@@ -39,62 +38,108 @@ function leaf() {
 }
 
 function onion() {
-  // Outside to centre: each ring its own thickness, and lighter as they go in.
-  const rings = [[92, "#7f1a55", "#932365"], [83, "#ee9cc3", "#e27fb0"], [73.5, "#b13079", "#982667"], [61, "#f5b9d5", "#ec9ac2"],
-    [54.5, "#cb3f87", "#b13079"], [42, "#f9cfe1", "#f2b3d0"], [36, "#dc4c92", "#cb3f87"], [25.5, "#fce0ec", "#f7c9de"], [18, "#e98bb8", "#dc6ba3"], [11, "#fff4f9", "#fce0ec"], [4.5, "#e98bb8", "#dc6ba3"]];
-  const defs = rings.map(([, a, b], i) => fade(`r${i}`, a, b)).join("");
-  return svg(defs, rings.map(([r], i) => {
+  // Outside to centre: each ring one flat colour and its own thickness, lighter as they go in.
+  const rings = [[92, "#892060"], [83, "#e88eb9"], [73.5, "#a52c70"], [61, "#f1aacb"], [54.5, "#be377f"], [42, "#f6c1d8"], [36, "#d44489"], [25.5, "#fad5e5"], [18, "#e37bad"], [11, "#fef0f5"], [4.5, "#e37bad"]];
+  return svg("", rings.map(([r, fill], i) => {
     const cx = 100 + wobble(1.6), cy = 100 + wobble(1.6), shape = round(cx, cy, r, 11, 0.022, 0.2 + i * 0.05);
-    // A sliver of shade up and left of each layer makes it sit below the ring around it.
+    // A darker sliver up and left of each layer makes it sit below the ring around it.
     const lip = i && r > 6 ? poly(shift(shape, -1.5, -1.7), "#5e0f3f", 'opacity=".3"') : "";
-    return lip + poly(shape, `url(#r${i})`);
+    return lip + poly(shape, fill);
   }).join(""));
 }
 
-function katori(cx, cy, r, id, food) {
-  return [
-    poly(round(cx + 4, cy + 5.5, r * 1.02, 14), "#4d565d", 'opacity=".42"'),
-    poly(round(cx, cy, r, 14), "url(#steel)"),
-    poly(round(cx, cy, r * 0.89, 14), "url(#inside)"),
-    `<g clip-path="url(#${id})">${food}</g>`,
-  ].join("");
-}
-function thali() {
-  const bowls = { dal: [65, 61, 35], sabzi: [138, 65, 35], rice: [139, 137, 35] };
-  const surface = Object.fromEntries(Object.entries(bowls).map(([k, [x, y, r]]) => [k, round(x + 0.6, y + 1, r * 0.8, 13)]));
-  const defs = fade("rim", "#f6f7f8", "#c3c9ce", "#eef0f2", "#969fa6") + fade("well", "#a9b1b8", "#cdd2d6", "#e2e5e8") + fade("steel", "#ffffff", "#c9ced3", "#848d95")
-    + fade("inside", "#6f7981", "#a8b0b6", "#dfe3e6") + fade("dal", "#f9ae4c", "#f18a36", "#e2702a") + fade("sabzi", "#67b054", "#529e47", "#3f8a3c") + fade("rice", "#ffffff", "#fbf6ea", "#ebe0c6") + fade("roti", "#f5d5a0", "#e9bb78", "#d79d58")
-    + Object.entries(surface).map(([k, s]) => `<clipPath id="${k}-food">${poly(s, "#000")}</clipPath>`).join("");
-  const near = ([x, y, r], spread) => { const a = random() * 6.283, d = Math.sqrt(random()) * r * spread; return [x + Math.cos(a) * d, y + Math.sin(a) * d]; };
-  const bits = (at, n, spread, draw) => Array.from({ length: n }, () => draw(...near(at, spread))).join("");
-  const dal = poly(surface.dal, "url(#dal)")
-    + bits(bowls.dal, 17, 0.7, (x, y) => poly(round(x, y, 2.7, 6), "#ffc873"))
-    + bits(bowls.dal, 9, 0.66, (x, y) => poly(round(x, y, 1, 5), "#5c2a14"))
-    + poly("52,59 60,54 74,57 81,64 73,62 61,60", "#c93a25") + poly("81,64 85,63 82,67", "#529e47")
-    + poly("61,72 66,68 71,72 67,77 62,77", "#79c060");
-  const sabzi = poly(surface.sabzi, "url(#sabzi)")
-    + bits(bowls.sabzi, 15, 0.72, (x, y) => poly(round(x, y, 4.4, 6, 0.2), random() > 0.5 ? "#79c060" : "#357a35"))
-    + [[126, 56, 0.2], [143, 60, 0.6], [132, 74, 0.1]].map(([x, y, t]) => poly(round(x + 1, y + 1.5, 7, 4, 0.03, t), "#eeba5e") + poly(round(x, y, 6.4, 4, 0.03, t), "#fefdf6")).join("");
-  const rice = poly(surface.rice, "url(#rice)")
-    + bits(bowls.rice, 40, 0.74, (x, y) => { const a = random() * 3.14, u = Math.cos(a) * 3.3, v = Math.sin(a) * 3.3; return poly([[x - u, y - v], [x + v * 0.32, y - u * 0.32], [x + u, y + v], [x - v * 0.32, y + u * 0.32]], random() > 0.45 ? "#ddcfae" : "#ffffff"); })
-    + poly("135,136 140,128 146,134 143,142 137,143", "#79c060");
-  // The roti, folded once
-  const flat = round(66, 135, 39, 14, 0.02, 0.1);
-  const fold = "26,128 36,108 56,97 80,98 98,112 106,136 88,143 58,142 32,138";
-  const spots = [[48, 113, 4.2], [67, 106, 5.2], [84, 114, 3.8], [59, 126, 4.8], [78, 130, 4.4], [94, 128, 3], [39, 129, 2.8], [52, 154, 3.4], [71, 160, 4.2], [87, 152, 3]];
-  const roti = poly(shift(flat, 3.5, 5), "#4d565d", 'opacity=".42"') + poly(flat, "#dba561") + poly(shift(fold.split(" ").map((p) => p.split(",").map(Number)), 1, 3.5), "#b97f3f") + poly(fold, "url(#roti)")
-    + spots.map(([x, y, r]) => poly(round(x, y, r, 7, 0.18), "#b56a33") + poly(round(x - 0.4, y - 0.3, r * 0.5, 6, 0.2), "#8d4a22")).join("");
-  return svg(defs, [
-    poly(round(100, 100, 97, 24, 0.006), "url(#rim)"),
-    poly(round(100, 100, 90, 24, 0.006), "#7f8990"),
-    poly(round(100.6, 101, 88.5, 24, 0.006), "url(#well)"),
-    poly("22,74 40,40 74,20 60,52 40,84", "#ffffff", 'opacity=".28"'),
-    roti, katori(...bowls.dal, "dal-food", dal), katori(...bowls.sabzi, "sabzi-food", sabzi), katori(...bowls.rice, "rice-food", rice),
-  ].join(""));
+const tomato = () => svg("", [
+  poly("100,46 138,54 170,78 186,116 176,154 146,180 104,190 60,182 28,156 14,118 28,80 62,54", "#f16541"),
+  poly("170,78 186,116 176,154 146,180 104,190 72,185 116,172 148,142 160,106 156,68", "#dc4d34"),
+  poly("40,92 56,76 68,78 52,96 46,114 37,110", "#f98058"),
+  poly("100,72 84,64 64,76 68,58 44,48 72,44 78,20 94,36 108,8 114,36 136,24 130,46 158,54 132,60 138,78 116,66", "#54a246"),
+  poly("100,72 98,50 108,8 114,36 136,24 130,46 158,54 132,60 138,78 116,66", "#458b3b"),
+].join(""));
+/** A cut block: flat top, lighter left side, darker right side. */
+const block = (top, left, right) => svg("", [poly(top[0], top[1]), poly(left[0], left[1]), poly(right[0], right[1])].join(""));
+const paneer = () => block(["100,24 176,58 104,96 24,56", "#fdeec6"], ["24,56 104,96 102,180 32,140", "#f5d28b"], ["104,96 176,58 170,140 102,180", "#edb151"]);
+const tofu = () => block(["106,44 190,74 94,112 10,78", "#ffe6c0"], ["10,78 94,112 94,162 14,124", "#f9c27a"], ["94,112 190,74 186,122 94,162", "#f4a851"]);
+
+/** Steel, as flat facets: each side takes one shade, lightest towards the top left. */
+const STEEL = ["#7d878f", "#98a2aa", "#b4bcc3", "#ccd2d7", "#e2e6e9", "#f7f8f9"];
+function ring(cx, cy, outer, inner, sides, flip = false) {
+  const at = (r, i) => { const a = (i / sides) * 2 * Math.PI + 0.1; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; };
+  return Array.from({ length: sides }, (_, i) => {
+    const light = Math.cos(((i + 0.5) / sides) * 2 * Math.PI + 0.1 - (flip ? 0.785 : -2.356));
+    const shade = STEEL[Math.max(0, Math.min(5, Math.round(((light + 1) / 2) * 4.6 + (i % 2 ? 0.35 : 0))))];
+    // A hair of overlap, so no gap shows between facets
+    return poly([at(outer, i), at(outer, i + 1.02), at(inner, i + 1.02), at(inner, i)], shade);
+  }).join("");
 }
 
+function thali() {
+  const R = 52, bowls = { sabzi: [90, 192], dal: [147, 103], palak: [253, 103], rice: [310, 192] };
+  const clips = Object.entries(bowls).map(([k, [x, y]]) => `<clipPath id="${k}">${poly(round(x, y, R * 0.8, 16, 0.008), "#000")}</clipPath>`).join("");
+  const near = ([x, y], spread) => { const a = random() * 6.283, d = Math.sqrt(random()) * R * spread; return [x + Math.cos(a) * d, y + Math.sin(a) * d]; };
+  /** Spread n things over a bowl without piling them up. */
+  const scatter = (at, n, spread, gap, draw) => {
+    const placed = [];
+    for (let tries = 0; placed.length < n && tries < 900; tries++) {
+      const q = near(at, spread);
+      if (placed.every((o) => Math.hypot(o[0] - q[0], o[1] - q[1]) > gap)) placed.push(q);
+    }
+    return placed.map((q, i) => draw(q[0], q[1], i)).join("");
+  };
+  const turn = (points, cx, cy, a, k = 1) => points.map(([x, y]) => [cx + (x * Math.cos(a) - y * Math.sin(a)) * k, cy + (x * Math.sin(a) + y * Math.cos(a)) * k]);
+  const sprig = (x, y, a, k = 1) => [-0.9, 0, 0.9].map((t, i) => poly(turn([[0, 0], [-3.4, -5], [-2, -9.5], [0, -8], [2, -9.5], [3.4, -5]], x, y, a + t, k), i === 1 ? "#54a246" : "#79c060")).join("");
+  const cube = (x, y, a, k) => poly(turn([[-7, -5], [6, -7], [8, 5], [-5, 8]], x + 1.6, y + 2.6, a, k), "#edb151") + poly(turn([[-7, -5], [6, -7], [8, 5], [-5, 8]], x, y, a, k), "#fff6df");
+  const food = {
+    sabzi: (c) => poly(round(...c, R * 0.82, 14), "#d98a2b")
+      + scatter(c, 9, 0.72, 15, (x, y, i) => {
+        const a = random() * 6;
+        if (i % 3 === 0) return [[-5, -3], [4, -5], [6, 3], [-2, 6]].map(([dx, dy], n) => poly(round(x + dx, y + dy, 6.6, 7, 0.14), n % 2 ? "#f7cf6b" : "#ffe19a")).join("") + poly(round(x, y + 1, 4, 6, 0.1), "#e7ab3e");
+        if (i % 3 === 1) return poly(turn([[-8, -6], [7, -7], [9, 5], [-6, 8]], x, y, a), "#e9a92f") + poly(turn([[-8, -6], [7, -7], [5, 0], [-7, 1]], x, y, a), "#f8c95a");
+        return poly(round(x, y, 7.4, 8, 0.06), "#e2602c") + poly(round(x - 0.6, y - 0.8, 4.4, 7, 0.08), "#f58a4a");
+      }) + scatter(c, 9, 0.7, 11, (x, y) => poly(round(x, y, 3.6, 7), "#6fae3d") + poly(round(x - 0.8, y - 0.9, 1.7, 5), "#b5da6a"))
+      + sprig(c[0] + 5, c[1] - 9, 0.4),
+    dal: (c) => poly(round(...c, R * 0.82, 14), "#ee8a2c") + poly(round(c[0] - 4, c[1] - 5, R * 0.62, 11, 0.07), "#f7a03a") + poly(round(c[0] - 9, c[1] - 9, R * 0.3, 9, 0.1), "#fbb654")
+      + scatter(c, 26, 0.74, 6.6, (x, y) => poly(round(x, y, 3, 6, 0.1), "#ffcf7a"))
+      + scatter(c, 13, 0.7, 8, (x, y) => poly(round(x, y, 1.1, 5), "#5c2a14"))
+      + poly(turn([[-17, 1], [-10, -5], [2, -6], [15, 0], [20, 6], [8, 4], [-6, 3]], c[0] + 1, c[1] - 1, 0.15), "#a82a1c") + poly(turn([[-17, 1], [-10, -5], [2, -6], [15, 0], [4, -2], [-8, -1]], c[0] + 1, c[1] - 1, 0.15), "#d6432d")
+      + sprig(c[0] - 8, c[1] + 18, -0.5) + sprig(c[0] + 15, c[1] - 14, 0.8, 0.8),
+    palak: (c) => poly(round(...c, R * 0.82, 14), "#2f7a36")
+      + scatter(c, 24, 0.78, 8, (x, y, i) => poly(round(x, y, 6.6, 7, 0.24), ["#3f9440", "#276b30", "#54a246"][i % 3]))
+      + [[-15, -9, 0.2, 1.05], [10, -15, 0.7, 0.95], [16, 9, 0.1, 1.05], [-6, 14, 0.9, 1]].map(([dx, dy, a, k]) => cube(c[0] + dx, c[1] + dy, a, k)).join("")
+      + poly(turn([[-12, 0], [-4, -3], [6, 1], [12, -2], [6, 4], [-4, 1]], c[0] + 1, c[1] - 1, 0.4), "#d3e88f"),
+    rice: (c) => poly(round(...c, R * 0.82, 14), "#efe5cd") + poly(round(c[0] - 3, c[1] - 4, R * 0.64, 12, 0.05), "#fbf5e6")
+      + scatter(c, 88, 0.77, 4.4, (x, y, i) => poly(turn([[-4.6, 0], [-1, -1.5], [4.6, 0], [1, 1.5]], x, y, random() * 3.14), ["#ffffff", "#dfd0a9", "#fffaf0"][i % 3]))
+      + sprig(c[0] + 1, c[1] + 4, 0.1, 1.15) + scatter(c, 5, 0.6, 14, (x, y) => poly(round(x, y, 1.3, 5), "#5c2a14")),
+  };
+  const katori = ([k, c]) => poly(round(c[0] + 6, c[1] + 8, R * 1.02, 16, 0.006), "#9aa4ab") + ring(c[0], c[1], R, R * 0.86, 16) + ring(c[0], c[1], R * 0.87, R * 0.77, 16, true) + `<g clip-path="url(#${k})">${food[k](c)}</g>`;
+
+  // The roti, folded in half over itself
+  const under = turn([[-78, 0], [-70, -26], [-46, -46], [-10, -54], [28, -48], [60, -30], [78, -2], [70, 10], [30, 16], [-20, 17], [-64, 12]], 157, 277, 0.2, 1.08);
+  const over = turn([[-74, 14], [-68, -12], [-44, -34], [-8, -42], [28, -37], [58, -18], [74, 12], [66, 21], [30, 27], [-22, 28], [-62, 23]], 153, 289, 0.2, 1.08);
+  const spots = [[-52, -4, 5], [-34, -22, 6.4], [-12, -8, 5], [-6, -31, 4.2], [14, -20, 6.6], [32, -2, 5.4], [40, -20, 4.4], [56, 4, 5], [-32, 12, 5.6], [2, 14, 6], [26, 17, 4], [-52, 13, 3.4], [-20, -30, 3], [48, 14, 3.4]];
+  const roti = poly(shift(under, 5, 8), "#9aa4ab") + poly(under, "#d79a55") + poly(shift(over, 0, 5), "#b97f3f") + poly(over, "#efc588")
+    + poly(turn([[-68, -10], [-44, -34], [-8, -42], [28, -37], [54, -20], [20, -26], [-20, -24], [-50, -8]], 153, 289, 0.2, 1.08), "#f8d9a6")
+    + spots.map(([dx, dy, r]) => { const [[x, y]] = turn([[dx, dy]], 153, 289, 0.2, 1.08); return poly(round(x, y, r, 8, 0.2), "#c98044") + poly(round(x + 0.5, y + 0.3, r * 0.6, 7, 0.22), "#8d4a22"); }).join("");
+
+  const onionSlice = (x, y, r) => poly(round(x + 3, y + 5, r, 13, 0.01), "#9aa4ab") + [[1, "#a52c70"], [0.89, "#fbe3ee"], [0.74, "#d98ab4"], [0.67, "#fdf0f6"], [0.5, "#d98ab4"], [0.43, "#fbe3ee"], [0.25, "#d98ab4"], [0.18, "#fdf0f6"]].map(([k, f]) => poly(round(x, y, r * k, 13, 0.012, 0.2), f)).join("");
+  const cucumber = (x, y, r) => poly(round(x + 3, y + 5, r, 13, 0.01), "#9aa4ab") + poly(round(x, y, r, 13, 0.01), "#458b3b") + poly(round(x, y, r * 0.88, 13, 0.01), "#d9efae") + poly(round(x, y, r * 0.6, 10, 0.04), "#c2e28a")
+    + Array.from({ length: 8 }, (_, i) => { const a = i * 0.785 + 0.2; return poly(turn([[0, -3.4], [1.4, 0], [0, 3.4], [-1.4, 0]], x + Math.cos(a) * r * 0.42, y + Math.sin(a) * r * 0.42, a + 1.57), "#f6fbe4"); }).join("");
+  const wedge = poly("262,325 318,300 316,322 298,341 274,344", "#9aa4ab") + poly("258,319 314,292 313,314 294,334 270,337", "#dc4d34") + poly("258,319 314,292 306,306 288,320 268,325", "#f98058") + poly("272,317 286,310 283,318 274,321", "#ffd9a0") + poly("290,308 303,301 299,308 290,314", "#ffd9a0");
+
+  return svg(clips, [
+    ring(200, 200, 194, 178, 30),
+    ring(200, 200, 179, 170, 30, true),
+    poly(round(200, 200, 171, 30, 0.002), "#c6cdd3"),
+    // Light caught by the steel
+    poly("52,120 92,70 150,38 200,30 128,78 78,136 40,200 34,170", "#dde2e6"), poly("366,250 340,300 296,342 250,362 306,306 342,246 368,214", "#b3bcc3"), poly("196,140 262,150 252,226 214,250 176,200", "#d5dade"),
+    ...Object.entries(bowls).map(katori), roti, cucumber(284, 266, 25), cucumber(313, 287, 22), onionSlice(262, 299, 27), `<g transform="translate(10 21) rotate(3 285 320)">${wedge}</g>`,
+  ].join("")).replace('viewBox="0 0 200 200" width="800" height="800"', 'viewBox="0 0 400 400" width="1200" height="1200"');
+}
+
+/** Film grain: how far each pixel may move from its own colour. 0.1 is 10%. Keep it between 0.08 and 0.12. */
+const GRAIN = 0.1;
+
 /** Runs in the page: draws the SVG, then adds the same amount of grain to every painted pixel. */
-async function render(svgText, size, amount) {
+async function render(svgText, size, grain) {
   const image = new Image();
   image.src = `data:image/svg+xml,${encodeURIComponent(svgText)}`;
   await image.decode();
@@ -105,18 +150,18 @@ async function render(svgText, size, amount) {
   let s = 7;
   const random = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
   for (let i = 0; i < data.data.length; i += 4) {
-    const n = (random() + random() - 1) * amount;
+    const n = (random() - 0.5) * 255 * grain;
     for (let c = 0; c < 3; c++) data.data[i + c] += n;
   }
   ctx.putImageData(data, 0, 0);
-  return canvas.toDataURL("image/webp", 0.88);
+  return canvas.toDataURL("image/webp", 0.86);
 }
-
 mkdirSync(OUT, { recursive: true });
+const ART = { leaf: [leaf(), 480], onion: [onion(), 480], tomato: [tomato(), 480], paneer: [paneer(), 480], tofu: [tofu(), 480], thali: [thali(), 1200] };
 await withChrome(async (run) => {
-  for (const [name, art, size, amount] of [["leaf", leaf(), 480, 46], ["onion", onion(), 480, 46], ["thali", thali(), 640, 40]]) {
-    const url = await run(`(${render})(${JSON.stringify(art)}, ${size}, ${amount})`);
-    writeFileSync(`${OUT}${name}.webp`, Buffer.from(url.split(",")[1], "base64"));
+  const save = async (name, expression) => {
+    writeFileSync(`${OUT}${name}.webp`, Buffer.from((await run(expression)).split(",")[1], "base64"));
     console.log(name);
-  }
+  };
+  for (const [name, [art, size]] of Object.entries(ART)) await save(name, `(${render})(${JSON.stringify(art)}, ${size}, ${GRAIN})`);
 });

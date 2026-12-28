@@ -7,10 +7,13 @@
   --accent: #edb151;  /* paneer */
   --pink: #e38fb9;    /* onion, the waitlist only */
   --dark: #1a1208;
-  --cream: #fbf3e4;   /* text on the dark sections */
+  --warm: #fff8f2;    /* swap section */
+  --tile: #fffaf5;
+  --line: #dccbb8;
+  --cream: #fbf3e4;   /* text on the footer, the only dark section */
   --muted: #66625c;
 
-  --title: "Clash Display", "Arial Black", system-ui, sans-serif;
+  --title: "Clash Grotesk", system-ui, sans-serif;
   --body: "Switzer", system-ui, -apple-system, "Segoe UI", sans-serif;
   --text-s: 1rem;
   --text-m: 1.125rem;
@@ -21,7 +24,10 @@
 
   --s-1: 0.25rem; --s-2: 0.5rem; --s-3: 0.75rem; --s-4: 1rem; --s-5: 1.5rem;
   --s-6: 2rem; --s-7: 3rem; --s-8: 4rem; --s-9: 6rem; --s-10: 9rem;
-  --section: 4rem;
+  /* Even film grain, 12% at most. Coloured sections and the swap tiles only, never text. */
+  --grain: url("/images/grain.svg") 0 0 / 240px;
+  --drawing: clamp(5.25rem, 12vw, 9rem); /* what each swap tile is topped with */
+  --section: 3.5rem;
   --gutter: var(--s-5);
   --target: 2.75rem;
   --control-h: 3.75rem;
@@ -75,7 +81,7 @@ main:focus { outline: none; }
   display: inline-flex; align-items: center; justify-content: center;
   min-height: var(--control-h); padding: var(--s-2) var(--s-6);
   border: 0; border-radius: var(--pill); background: var(--primary); color: var(--ink);
-  font: inherit; font-weight: 500; text-align: center; text-decoration: none; cursor: pointer;
+  font: 600 1.125rem/1.2 var(--title); text-align: center; text-decoration: none; cursor: pointer;
   transition: transform var(--quick) var(--settle);
 }
 .button:hover { background: #ff7a56; }
@@ -86,41 +92,92 @@ main:focus { outline: none; }
 /* Header sits on the yellow half of the hero */
 .header { position: absolute; inset: 0 0 auto; z-index: 1; padding-block: var(--s-4); }
 
-/* Hero */
-.hero { position: relative; }
-.hero__text { padding: 7rem var(--gutter) 8rem; background: var(--accent) url("/images/fields/hero.webp") right top / cover; }
+/* Hero: a lit yellow surface with the plate turning on it, running off the right and the bottom. */
+.hero { position: relative; overflow: clip; background: var(--grain), radial-gradient(90% 110% at 6% 0%, #fad98f 0%, transparent 62%), radial-gradient(85% 100% at 100% 100%, #f08c4e 0%, transparent 70%), var(--accent); }
+.hero__inner { pointer-events: none; }
+.hero__text { position: relative; z-index: 2; padding-top: 6.5rem; }
+.hero__text .button { pointer-events: auto; }
 .hero .lead { max-width: 25rem; margin-block: var(--s-5) var(--s-6); }
-.hero__dish { position: relative; height: 24rem; }
-.hero__photo { width: 100%; height: 100%; object-fit: cover; object-position: 58% 50%; }
-.hero__thali { position: absolute; z-index: 1; right: var(--gutter); bottom: calc(24rem - 40px); width: 160px; animation: land 500ms var(--settle) backwards 250ms; }
-@keyframes land { from { transform: translateY(-2.5rem) rotate(-14deg); opacity: 0; } }
 
-/* Swap: three versions side by side. The comparison is the point, so no number stands alone. */
-.swap { padding-block: var(--section); background: var(--dark); color: var(--cream); }
-.swap :focus-visible, .footer :focus-visible { outline-color: var(--cream); }
-.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); max-width: 60rem; margin-top: var(--s-6); }
-.tile { display: grid; justify-items: start; align-content: start; gap: var(--s-3); padding: var(--s-4) clamp(0.375rem, 2.6vw, 0.75rem); border: 3px solid rgb(251 243 228 / 0.18); border-radius: 10px; color: rgb(251 243 228 / 0.72); cursor: pointer; transition: border-color var(--quick), background var(--quick), color var(--quick); }
-.tile:hover { border-color: rgb(251 243 228 / 0.45); }
-.tile:has(:checked) { border-color: var(--primary); background: rgb(241 101 65 / 0.14); color: var(--cream); }
-.tile:has(:focus-visible) { outline: 3px solid var(--cream); outline-offset: 3px; }
-.tile__name { font: 500 clamp(1rem, 4.8vw, 1.125rem)/1.1 var(--title); }
-.tile__protein { font: 600 clamp(1.75rem, 8.5vw, 2rem)/1 var(--title); letter-spacing: -0.02em; white-space: nowrap; }
-.badge { padding: 0.25rem 0.625rem; border-radius: var(--pill); background: var(--accent); color: var(--ink); font-size: 0.9375rem; font-weight: 500; line-height: 1.3; }
-.badge--none { padding-inline: 0; background: none; color: inherit; }
-.tile__tradeoff { font-size: 0.9375rem; line-height: 1.35; }
-.swap__context { max-width: 34rem; margin-top: var(--s-6); }
-.swap .note { margin-top: var(--s-3); color: rgb(251 243 228 / 0.72); }
+/* The box is the part you see. The plate is bigger than it, and fades out just before the edges. */
+.thali { position: relative; --plate: 118vw; height: 84vw; margin-top: var(--s-6); }
+.thali__crop { position: absolute; inset: 0; overflow: clip; mask: linear-gradient(to left, transparent, #000 16%), linear-gradient(to top, transparent, #000 22%); mask-composite: intersect; }
+.thali__plate { position: relative; left: 2vw; width: var(--plate); animation: turn 14s linear infinite; }
+@keyframes turn { to { rotate: 1turn; } }
+.is-open .thali__plate { animation-play-state: paused; }
+@media (hover: hover) { .thali:hover .thali__plate { animation-play-state: paused; } }
+.thali__plate img { width: 100%; }
+.thali__zones { position: absolute; inset: 0; width: 100%; height: 100%; }
+.thali__zone { fill: transparent; cursor: pointer; }
+.thali__zone:focus { outline: none; }
+.thali__zone:focus-visible { stroke: var(--ink); stroke-width: 3; }
+.thali__light { mix-blend-mode: screen; }
+.thali__dim { fill: #5a2c08; mix-blend-mode: multiply; }
+.thali__light, .thali__dim { opacity: 0; pointer-events: none; transition: opacity 350ms; }
+.thali__light.is-on { opacity: 1; }
+.is-open .thali__dim { opacity: 0.22; }
+.thali__card { position: absolute; z-index: 3; display: grid; align-content: start; justify-items: start; height: 118px; gap: var(--s-1); padding: var(--s-4); border-radius: 14px; background: var(--tile); font-size: 1rem; line-height: 1.35; pointer-events: none; animation: rise 260ms var(--settle); }
+.thali__card::after { content: ""; position: absolute; top: calc(100% - 1px); left: var(--point); translate: -50% 0; border: 10px solid transparent; border-top-color: var(--tile); border-bottom: 0; }
+.thali__card .badge { display: inline-block; margin-top: var(--s-2); }
+.thali__dish { font: 600 1.375rem/1.1 var(--title); letter-spacing: -0.01em; }
+@keyframes rise { from { opacity: 0; translate: 0 0.5rem; } }
 
-/* How it works. The phone has a solid black body, so its screen never runs into the page. */
-.how { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-8); padding-block: var(--section); }
-.steps { display: grid; gap: var(--s-7); }
-.steps p { margin-top: var(--s-3); font-size: var(--text-l); }
-.how .text-link { margin-top: var(--s-6); font-weight: 500; }
-.phone { width: min(20rem, 100%); padding: 0.625rem; border-radius: 3rem; background: var(--ink); }
-.phone img { width: 100%; border-radius: 2.375rem; }
+/* Swap: what you add, then what it gets you, three versions side by side */
+.swap { padding-block: var(--section); background: var(--warm); }
+.section__sub { max-width: 34rem; margin-top: var(--s-4); }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); margin-top: calc(var(--drawing) * 0.72 + var(--s-7)); }
+.tile { position: relative; display: grid; align-content: start; gap: var(--s-2); padding: calc(var(--drawing) * 0.28 + var(--s-3)) clamp(0.5rem, 3vw, 0.75rem) var(--s-4); border: 1.5px solid var(--line); border-radius: 14px; background: var(--grain), var(--tile); cursor: pointer; transition: border-color var(--quick), background-color var(--quick); }
+.tile:hover { border-color: var(--muted); }
+.tile:has(:checked) { border-color: var(--primary); background-color: color-mix(in srgb, var(--primary) 6%, var(--tile)); box-shadow: inset 0 0 0 1.5px var(--primary); }
+.tile:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 3px; }
+.tile__drawing { position: absolute; left: clamp(0rem, 1vw, 0.75rem); bottom: calc(100% - var(--drawing) * 0.28); width: var(--drawing); transition: transform var(--quick) var(--settle); }
+.tile:has(:checked) .tile__drawing { transform: translateY(-8%) rotate(-6deg) scale(1.06); }
+.tile__name { color: var(--muted); font-size: 0.9375rem; line-height: 1.3; }
+.tile__protein { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); min-height: 4.25rem; align-content: start; font: 600 clamp(1.75rem, 9vw, 2.25rem)/1 var(--title); letter-spacing: -0.01em; white-space: nowrap; }
+.badge { padding: 0.1875rem 0.625rem; border-radius: var(--pill); background: var(--accent); font: 500 0.875rem/1.3 var(--body); letter-spacing: 0; }
+/* What the dish already gives, then what the swap adds, on one scale across the three */
+.bar { display: flex; height: 0.75rem; margin-block: var(--s-1); }
+.bar::before { content: ""; width: var(--was); background: var(--ink); }
+.bar::after { content: ""; width: var(--more); background: var(--primary); }
+.tile__tradeoff { color: var(--muted); font-size: 0.8125rem; line-height: 1.4; }
+.swap__context { margin-top: var(--s-6); font-size: 1rem; }
+.swap__note { margin-top: var(--s-1); color: var(--muted); font-size: 0.8125rem; }
+
+/* How it works: white, with warm colour rising out of the bottom edge under a heavier grain */
+.how { position: relative; isolation: isolate; padding-block: var(--section); overflow: clip; }
+.how::before { content: ""; position: absolute; z-index: -1; inset: 64% 0 0; background: var(--grain), url("/images/grain.svg") 90px 60px / 240px, radial-gradient(75% 100% at 62% 112%, #f08c4e 0%, #f3b866 38%, transparent 100%); mask-image: linear-gradient(transparent, #000 60%); }
+.how__inner { display: grid; gap: var(--s-7); justify-items: start; }
+.how .button { margin-top: var(--s-6); }
+.steps { margin-top: var(--s-6); }
+.steps li { position: relative; }
+/* The line between two steps: solid once you are past it, dashed until then */
+.steps li:not(:last-child)::before { content: ""; position: absolute; left: calc(1.25rem - 1px); top: 3.5rem; bottom: -0.75rem; border-left: 2px dashed #b3aaa0; }
+.steps .is-done:not(:last-child)::before { border-left: 2px solid var(--primary); }
+.steps button { display: grid; grid-template-columns: 2.5rem 1fr; gap: var(--s-4); width: 100%; padding: var(--s-3) 0 var(--s-5); border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.steps__icon { position: relative; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border: 1.5px solid #b3aaa0; border-radius: 50%; background: var(--paper); transition: background var(--quick), border-color var(--quick); }
+.is-done .steps__icon { border-color: var(--primary); }
+.is-on .steps__icon { border-color: var(--primary); background: var(--primary); }
+.steps__text { display: grid; gap: var(--s-1); }
+.steps__action { font: 600 var(--text-xl)/1.1 var(--title); letter-spacing: -0.02em; }
+.steps button:hover .steps__action { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.18em; }
+/* A solid black body, so the screen never runs into the page */
+.phone { justify-self: center; width: min(20rem, 100%); padding: 0.5rem; border-radius: 2.75rem; background: var(--ink); }
+.phone img { width: 100%; aspect-ratio: 784 / 1696; border-radius: 2.25rem; background: var(--paper); animation: show 300ms; }
+@keyframes show { from { opacity: 0; } }
+
+/* Featured swaps: a photo to the card's edges, then the dish, the swap and what it does */
+.featured { padding-block: var(--section); background: var(--warm); }
+.cards { display: grid; gap: var(--s-5); margin-top: var(--s-7); }
+.card { overflow: hidden; border: 1.5px solid var(--line); border-radius: 14px; background: var(--tile); }
+.card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.card__text { padding: var(--s-5); }
+.card__text h3 + p { margin-top: var(--s-2); }
+.card__result { margin-top: var(--s-5); }
+.card__result strong { display: block; font: 600 3.25rem/1 var(--title); letter-spacing: -0.02em; }
+.card__tradeoff { margin-top: var(--s-1); color: var(--muted); font-size: 1rem; }
 
 /* Waitlist */
-.waitlist { background: var(--pink); }
+.waitlist { background: var(--grain), radial-gradient(80% 120% at 0% 0%, #f6c3da 0%, transparent 65%), radial-gradient(80% 120% at 100% 100%, #d9679a 0%, transparent 70%), var(--pink); }
 .waitlist__inner { position: relative; padding-block: var(--section); }
 .waitlist__text { display: grid; gap: var(--s-6); max-width: 36rem; }
 .waitlist__cuts { display: flex; gap: var(--s-5); margin-bottom: var(--s-6); }
@@ -134,28 +191,37 @@ main:focus { outline: none; }
 
 /* Footer */
 .footer { background: var(--dark); color: var(--cream); }
+.footer :focus-visible { outline-color: var(--cream); }
 .footer__inner { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); padding-block: 3.5rem; }
 
 @media (min-width: 40rem) {
-  .tiles { gap: var(--s-4); }
-  .tile { padding: var(--s-5); }
-  .tile__name { font-size: 1.375rem; }
-  .tile__protein { font-size: 2.5rem; }
+  .tiles { gap: var(--s-5); }
+  .tile { padding-inline: var(--s-5); padding-bottom: var(--s-5); }
+  .tile__drawing { left: 0.875rem; }
+  .tile__protein { min-height: 0; }
   .form__row { grid-template-columns: minmax(0, 1fr) auto; gap: 0; padding: var(--s-2); border-radius: var(--pill); background: var(--paper); }
 }
 @media (min-width: 900px) {
-  :root { --section: 7rem; --gutter: var(--s-8); }
+  :root { --section: 5rem; --gutter: 5rem; }
   .header { padding-block: var(--s-6); }
-  .hero { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); min-height: min(52rem, 90vh); }
-  .hero__text { display: flex; flex-direction: column; justify-content: center; align-items: start; padding: 7rem 11rem 5rem max(var(--gutter), calc((100vw - 84rem) / 2 + var(--gutter))); }
-  .hero__dish { height: auto; }
-  .hero__photo { position: absolute; inset: 0; }
-  .hero__thali { width: 220px; right: calc(100% / 2.3 - 60px); bottom: 12%; }
-  .how { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; }
-  .phone { justify-self: center; }
-  .steps { gap: var(--s-8); }
   .footer__inner { grid-template-columns: 1fr auto 1fr; align-items: center; padding-block: 5rem; }
   .footer__legal { text-align: right; }
+}
+/* Text beside the plate as soon as both fit, so tablets never get a stacked page */
+@media (min-width: 700px) {
+  .hero__inner { display: grid; align-items: center; min-height: clamp(32rem, 62vw, 50rem); }
+  .hero__text { width: 46%; padding-block: 7rem 5rem; }
+  .hero h1 { font-size: clamp(2.75rem, 6vw, 5.5rem); }
+  /* About half the hero, melting into the yellow where it runs off the right and the bottom */
+  .thali { position: absolute; inset: 8% 0 0 max(51%, 100% - 56rem); --plate: clamp(29rem, 60vw, 64rem); height: auto; margin: 0; }
+  .thali__plate { left: 0; }
+  .how__inner { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; }
+  .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 700px) and (max-width: 1000px) {
+  .card__text { padding: var(--s-4); }
+  .card__text h3 { font-size: 1.5rem; }
+  .card__result strong { font-size: 2.5rem; }
 }
 /* Only once there is clear room beside the form */
 @media (min-width: 1200px) {

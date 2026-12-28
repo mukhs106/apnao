@@ -1,4 +1,4 @@
-import { ITEMS, getRecipe, getSwap, getBundle, PUBLISHED, isPublished, EDITORIAL_RECORD } from "./catalogue.js";
+import { ITEMS, getRecipe, getSwap, getBundle, PUBLISHED, EDITORIAL_RECORD } from "./catalogue.js";
 import {
   derive, potNutrition, perShare, compare, checkTarget, disclosures, parseCount, MAX_PORTIONS, versionLabel,
   changeSummary, differences, swapName, swapRows, rankForFocus, ingredientAnswer, searchRecipes,
@@ -63,12 +63,16 @@ const SAMPLE_BATCH = {
   versionKey: null, plannedPortions: 4, containers: 4, cooked: true, cookedAt: "2026-11-24T12:30:00.000Z", madeFrom: null,
 };
 
-// Demo recipe in Saved, so there's always something to reopen. Tagged Demo, read-only
+// Demo recipes in Saved, so there's always something to reopen. Tagged Demo, read-only
 // and never stored.
-const SAMPLE_SAVED = {
-  id: "sample-saved", sample: true, recipeId: "chana-masala", portions: 4, applied: ["cm-tofu"], versionKey: null,
-  savedAt: "2026-11-30T18:00:00.000Z", updatedAt: "2026-11-30T18:00:00.000Z",
-};
+const sampleSaved = (id, recipeId, applied, at) => ({ id, sample: true, recipeId, portions: getRecipe(recipeId).servings, applied, versionKey: null, savedAt: at, updatedAt: at });
+const SAMPLES_SAVED = [
+  sampleSaved("sample-saved", "chana-masala", ["cm-tofu"], "2026-11-24T18:00:00.000Z"),
+  sampleSaved("sample-saved-palak", "chana-palak", ["cp-paneer"], "2026-11-28T18:00:00.000Z"),
+  sampleSaved("sample-saved-paratha", "aloo-paratha", [], "2026-11-26T18:00:00.000Z"),
+];
+/** Today's protein, as Home shows it. The demo has no food diary, so it starts from an example. */
+const DAY = { eaten: 21, goal: 35 };
 
 // ------------------------------------------------------------ state
 
@@ -133,9 +137,9 @@ const goalLabel = (id) => GOALS.find((g) => g.id === id)?.label ?? id;
 const goalsText = () => listText(state.goals.map((g) => lowerFirst(goalLabel(g))));
 const allHistory = () => [SAMPLE_BATCH, ...state.batches].sort((a, b) => (b.cookedAt ?? b.savedAt).localeCompare(a.cookedAt ?? a.savedAt));
 const findHistory = (id) => allHistory().find((b) => b.id === id) ?? null;
-const findSaved = (id) => state.saved.find((f) => f.id === id) ?? (id === SAMPLE_SAVED.id ? SAMPLE_SAVED : null);
-/** Saved list: your saves, then the one demo recipe. */
-const savedList = () => [...state.saved, SAMPLE_SAVED];
+const findSaved = (id) => state.saved.find((f) => f.id === id) ?? SAMPLES_SAVED.find((f) => f.id === id) ?? null;
+/** Saved list: your saves, then the demo recipes. */
+const savedList = () => [...state.saved, ...SAMPLES_SAVED];
 const uid = (p) => `${p}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const lowerFirst = (t) => String(t ?? "").replace(/^./, (c) => c.toLowerCase());
@@ -268,8 +272,15 @@ const actions = {
   back() { const t = top(); if (t.screen === "preview" || t.screen === "swaps") logEvent("closed_" + t.screen, { recipe: recEntry()?.recipeId }); pop(); },
   open(id) { if (getRecipe(id)) push(recipeEntry(id)); },
   allRecipes() { push({ screen: "all" }); },
+  category(id) { push({ screen: "all", category: id }); },
   clearSearch() { top().query = ""; nav = null; focusAfter = "#search"; },
-  /** Home's lead: opens on the version its panel shows. "As it is" is one tap away on the recipe. */
+  /** The chip on Home's lead: the recipe as written, with every way to change it already open. */
+  openLeadSwaps() {
+    const it = homeLead(homeRecs());
+    push({ ...recipeEntry(it.recipe.id, { suggest: it.option }), portions: it.portions });
+    push({ screen: "swaps", filter: "all", ask: "" });
+  },
+  /** Home's lead: opens on the version its chip names. "As it is" is one tap away on the recipe. */
   openLead() {
     const it = homeLead(homeRecs());
     const base = { portions: it.portions, applied: [], versionKey: null };
@@ -294,7 +305,7 @@ const actions = {
     if (checkTarget(recipe, target).status === "blocked") return;
     e.applied = [...target.applied]; e.versionKey = target.versionKey ?? null; e.note = null;
     logEvent("version_applied", { recipe: e.recipeId, option, portions: e.portions, from: "switch" });
-    nav = null; focusAfter = '.switch [aria-pressed="true"]';
+    nav = null; focusAfter = '.picks [aria-pressed="true"]';
   },
   swaps() { push({ screen: "swaps", filter: "all", ask: "" }); },
   filter(f) { top().filter = f; nav = null; },
@@ -621,8 +632,6 @@ function swapRow(r, { prefix = "row" } = {}) {
 // One suggestion fills the first view: a photo, the number your change is worth, and one line.
 // Other picks (recommend() in the engine) and well-known dishes follow underneath.
 
-/** Well-known home-style dishes with a photo. Shown when there's no cooking history yet. */
-const CLASSICS = ["chana-palak", "paneer-butter-masala", "pav-bhaji", "aloo-paratha", "punjabi-kadhi", "goat-curry"];
 
 const original = (r) => ({ portions: openPortions(r), applied: [], versionKey: null });
 /** Time and servings, set as two quiet facts. */
@@ -658,54 +667,79 @@ function dishCard(r, { action, a, line, item = null, flag = "", sample = false }
   </button></li>`;
 }
 
+/** Ways in by the kind of dish. Rice is every dish cooked with it. */
+const line = (paths) => `<svg viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+const BOWL = '<path d="M7 25h34c0 8.5-6 14-17 14S7 33.5 7 25Z"/><path d="M18 39v2.5h12V39"/>';
+// Placeholders, one line drawing for each kind of dish, until the hand-drawn set replaces them.
+const CATEGORIES = [
+  { id: "rotis", label: "Rotis", ids: ["aloo-paratha", "pav-bhaji"], art: line('<circle cx="24" cy="24" r="17"/><path d="M17 17.5c1.5-1 3-1 4 0M28 15.5c1.200-.6 2.400-.4 3 .5M14.5 26c1-1 2.5-1 3.5 0M25 24.5c1.5-1 3.5-1 4.5.2M31.5 29c1-.6 2-.5 2.600.3M21 33c1.300-.8 2.800-.8 3.800.2"/>') },
+  { id: "dals", label: "Dals", ids: ["masoor-dal", "chana-masala", "chana-palak"], art: line(`${BOWL}<path d="M17 19c-2-2.5 2-4.5 0-7M24 19c-2-2.5 2-4.5 0-7M31 19c-2-2.5 2-4.5 0-7"/>`) },
+  { id: "sabzis", label: "Sabzis", ids: ["paneer-bhurji", "paneer-butter-masala", "chana-palak", "pav-bhaji", "goat-curry"], art: line('<path d="M10 21h28l-2.5 14a4 4 0 0 1-4 3.5h-15a4 4 0 0 1-4-3.5L10 21Z"/><path d="M10 25c-6-.5-6-7 0-6M38 25c6-.5 6-7 0-6M14 21c0-4 4-6 7-4 1-4.5 8-4.5 9 0 3-1 5 1 4.5 4"/>') },
+  { id: "rice", label: "Rice", ids: ["chana-masala", "masoor-dal", "chana-palak", "punjabi-kadhi", "goat-curry"], art: line(`${BOWL}<path d="M10 25c1-8 7-13 14-13s13 5 14 13M18 20l2.5-1.5M25 17l2.5 1.5M29 22l2-1.5M22 23l2.5.3"/>`) },
+  { id: "drinks", label: "Drinks", ids: ["masala-chai"], art: line('<path d="M13 18h20l-2 20a2.5 2.5 0 0 1-2.5 2.300h-11A2.5 2.5 0 0 1 15 38l-2-20ZM32.5 22.5c7-.5 7 9.5-1.200 9.5M14 25h18M19.5 13c-2-2 2-3.5 0-5.5M26.5 13c-2-2 2-3.5 0-5.5"/>') },
+];
+
+const greeting = () => { const h = new Date().getHours(); return h < 12 ? "Morning" : h < 17 ? "Afternoon" : "Evening"; };
+const proteinOf = (r, st) => perShare(potNutrition(derive(r, st)), st.portions).protein?.mid;
+
 function screenHome() {
-  const rec = homeRecs();
-  const lead = homeLead(rec);
+  const lead = homeLead(homeRecs());
   const goals = GOALS.filter((g) => state.goals.includes(g.id)).map((g) => lowerFirst(g.label));
   const picked = [...(goals.length ? [listText(goals)] : []), ...(avoid().length ? [`no ${flagLabels(avoid())}`] : [])].join(", ");
-  const others = rec.items.filter((it) => it !== lead && it.recipe.id !== lead?.recipe.id && dishPhoto(it.recipe.id));
-  const shown = new Set([lead?.recipe.id, ...others.map((it) => it.recipe.id)]);
-  const classics = CLASSICS.map(getRecipe).filter((r) => isPublished(r) && dishPhoto(r.id) && !shown.has(r.id) && !recipeFlags(r, original(r)).length);
-  const cards = [
-    ...others.map((it) => {
-      const n = it.option ? optionInfo(it.recipe, it.option, it.portions) : null;
-      return dishCard(it.recipe, { action: "openRec", a: [it.recipe.id], line: it.adapted ? `without ${flagNames(it.flagged)}` : n ? withLabel(n.label) : minutes(it.minutes) ?? "as it is", item: n?.item });
-    }),
-    ...classics.map((r) => dishCard(r, { action: "open", a: [r.id], line: minutes(r.minutes) ?? "as it is" })),
-  ].slice(0, 6);
+  const saved = [...savedList()].sort((a, b) => (b.updatedAt ?? b.savedAt).localeCompare(a.updatedAt ?? a.savedAt)).filter((f) => getRecipe(f.recipeId)).slice(0, 3);
   return `<div class="screen screen--root screen--home">
-    <h1 class="h1" tabindex="-1">Aaj kya banega?</h1>
-    ${lead ? homePanel(lead) : `<p class="body">Every dish lists something you avoid. <button type="button" class="btn btn--link" data-action="allRecipes" data-args="[]">See them all</button></p>`}
-    ${cards.length ? `<section class="part" aria-labelledby="dishes-h">
-      <h2 class="h2" id="dishes-h">${state.name ? `For you, ${esc(state.name)}` : "More to cook"}</h2>
-      ${picked ? `<p class="note">Picked for ${esc(picked)}. <button type="button" class="btn btn--link" id="prefs-edit" data-action="editPrefs" data-args="[]">Change</button></p>` : ""}
-      <ul class="cards">${cards.join("")}</ul>
-      ${avoid().length ? `<p class="note">Always check labels.</p>` : ""}
-    </section>` : ""}
-    <ul class="group part">${linkRow("All recipes", "allRecipes", String(PUBLISHED.length))}</ul>
+    <div class="greet">
+      <h1 class="greet__name" tabindex="-1">${greeting()}${state.name ? `, ${esc(state.name.split(" ")[0])}` : ""}</h1>
+      <div class="day" role="img" aria-label="Protein today: ${DAY.eaten} of ${DAY.goal} grams"><span class="day__num">${DAY.eaten} / ${DAY.goal} g</span><span class="day__bar"><span style="width:${Math.round((DAY.eaten / DAY.goal) * 100)}%"></span></span><span class="day__label">protein today</span></div>
+    </div>
+    <section aria-labelledby="tonight-h">
+      <h2 class="home__h" id="tonight-h">Cook this tonight</h2>
+      ${lead ? homeLeadCard(lead) : `<p class="body">Every dish lists something you avoid. <button type="button" class="btn btn--link" data-action="allRecipes" data-args="[]">See them all</button></p>`}
+      ${picked ? `<p class="note home__why">Picked for ${esc(picked)}. ${avoid().length ? "Always check labels. " : ""}<button type="button" class="btn btn--link" id="prefs-edit" data-action="editPrefs" data-args="[]">Change</button></p>` : ""}
+    </section>
+    <section aria-labelledby="browse-h">
+      <h2 class="home__h" id="browse-h">Browse by dish</h2>
+      <ul class="strip">${CATEGORIES.map((c) => `<li><button type="button" class="kind" data-action="category" data-args="${args([c.id])}"><span class="kind__tile">${c.art}</span><span class="kind__name">${c.label}</span></button></li>`).join("")}</ul>
+    </section>
+    <section aria-labelledby="saved-h">
+      <h2 class="home__h" id="saved-h">Your saved</h2>
+      <ul class="strip">${saved.map(savedCard).join("")}</ul>
+    </section>
   </div>`;
 }
 
-/** The first view: one photo, one number, one line. */
-function homePanel(it) {
+/** Tonight's dish. The photo opens the recipe, and the chip goes straight to its swaps. */
+function homeLeadCard(it) {
   const p = dishPhoto(it.recipe.id);
   const base = { portions: it.portions, applied: [], versionKey: null };
   const info = it.option ? optionInfo(it.recipe, it.option, it.portions) : null;
-  const c = it.option ? compare(it.recipe, base, it.option) : null;
-  const m = metricOf(c ? c.after : derive(it.recipe, base), it.portions);
-  const d = c && !it.adapted ? metricDelta(c, m, it.portions) : null;
-  const helps = d && (["protein", "fiber"].includes(m.key) ? d.value > 0 : d.value < 0);
-  const dish = lowerFirst(it.recipe.title);
-  const line = it.adapted ? `${m.words}, without ${flagNames(it.flagged)}` : info ? `${m.words}, ${withLabel(info.label)}` : m.words;
-  return `<button type="button" class="lead" data-action="openLead" data-args="[]" aria-label="${esc(`${it.recipe.title}: ${helps ? d.text : `${m.num} ${m.unit}`} ${line}. Open recipe`)}">
-    ${p ? `<span class="lead__photo" data-initial="${ini(it.recipe.title)}">${photo({ ...p, alt: "" }, { eager: true })}</span>` : ""}
-    ${info?.item ? drawing(info.item, "lead__cut") : ""}
-    <span class="lead__panel change${info ? ` is-changed ${fieldClass(info.item)}` : ""}">
-      <span class="lead__dish">${esc(upperFirst(dish))}</span>
-      ${bigNumber(helps ? d.num : m.num, m.unit)}
-      <span class="lead__foot"><span>${esc(line)}</span><span class="round" aria-hidden="true">${icon("next")}</span></span>
-    </span>
-  </button>`;
+  const m = metricOf(derive(it.recipe, base), it.portions);
+  const d = it.option ? metricDelta(compare(it.recipe, base, it.option), metricOf(compare(it.recipe, base, it.option).after, it.portions), it.portions) : null;
+  const what = info ? (/^No /.test(info.label) ? lowerFirst(info.label) : `+ ${lowerFirst(info.label)}`) : "";
+  const gain = d ? ` → ${d.text}${["protein", "fiber"].includes(m.key) ? ` ${m.key}` : ""}` : "";
+  return `<div class="tonight">
+    ${p ? photo({ ...p, alt: "" }, { eager: true, cls: "tonight__photo" }) : ""}
+    <button type="button" class="tonight__open" data-action="openLead" data-args="[]" aria-label="${esc(`${it.recipe.title}: ${m.num} ${m.unit} ${m.words}. Open recipe`)}">
+      <span class="tonight__name">${esc(it.recipe.title.replace(/ \(.*\)$/, ""))}</span>
+      <span class="tonight__per">${esc(`${m.num} ${m.unit} ${m.words}`)}</span>
+    </button>
+    ${info ? `<button type="button" class="tonight__swap" data-action="openLeadSwaps" data-args="[]" aria-label="${esc(`See swaps: ${what}${gain}`)}">${esc(what + gain)}</button>` : ""}
+  </div>`;
+}
+
+/** One saved version: the dish, what you changed, and the protein it gives. */
+function savedCard(f) {
+  const r = getRecipe(f.recipeId);
+  const st = { portions: f.portions, applied: f.applied ?? [], versionKey: f.versionKey ?? null };
+  const c = st.applied.length || st.versionKey ? compare(r, { ...st, applied: [], versionKey: null }, { kind: "state", applied: st.applied, versionKey: st.versionKey }) : null;
+  const added = c ? changeLines(r, c).find((l) => !l.out)?.item : null;
+  const protein = proteinOf(r, st);
+  return `<li><button type="button" class="kept" data-action="savedItem" data-args="${args([f.id])}">
+    <span class="kept__pic">${cardImage(r.id, r.title)}</span>
+    <span class="kept__name">${esc(r.title.replace(/ \(.*\)$/, ""))}</span>
+    <span class="kept__line">${c ? esc(added ? `With ${lowerFirst(shortLabel(added))}` : versionOf(f)) : "As it is"}</span>
+    ${protein != null ? `<span class="kept__num">${Math.round(protein)} g protein</span>` : ""}
+  </button></li>`;
 }
 
 // ------------------------------------------------------------ Search
@@ -731,11 +765,13 @@ function screenSearch(e) {
   </div>`;
 }
 
-function screenAll() {
-  return `${appbar("All recipes")}
+function screenAll(e) {
+  const kind = CATEGORIES.find((c) => c.id === e?.category);
+  const title = kind?.label ?? "All recipes";
+  return `${appbar(title)}
   <div class="screen">
-    <h1 class="h1" tabindex="-1">All recipes</h1>
-    <ul class="rows">${PUBLISHED.map(recipeRow).join("")}</ul>
+    <h1 class="h1" tabindex="-1">${title}</h1>
+    <ul class="rows">${(kind ? PUBLISHED.filter((r) => kind.ids.includes(r.id)) : PUBLISHED).map(recipeRow).join("")}</ul>
   </div>`;
 }
 
@@ -830,20 +866,31 @@ function screenRecipe(e) {
   const noun = pot.kind === "fixture";
   const missing = ["protein", "fiber", "kcal", "carbs", "fat"].filter((n) => per[n].mid == null);
   const rangeRows = ["protein", "fiber", "kcal", "fat"].map((n) => range(per[n], n) ? `${NUTRIENT_LABEL[n]} ${range(per[n], n)}` : null).filter(Boolean);
-  const seg = (label, option, on) => `<button type="button" class="switch__btn" data-action="choose" data-args="${args([option])}" aria-pressed="${on}">${esc(label)}</button>`;
+  // Each choice shows its ingredient and its own number, so the picker is already the comparison.
+  const pick = (label, o, on) => {
+    const n = metricOf(derive(recipe, o?.target ?? base), e.portions);
+    const picture = o ? (o.item ? drawing(o.item, "pick__cut") : "") : p ? `<span class="pick__dish">${photo(p)}</span>` : `<span class="pick__dish" aria-hidden="true">${esc(ini(recipe.title))}</span>`;
+    return `<button type="button" class="pick" data-action="choose" data-args="${args([o?.option ?? null])}" aria-pressed="${on}"><span class="pick__pic">${picture}</span><span class="pick__name">${esc(label)}</span><span class="pick__num">${esc(n.num)} ${esc(n.unit)}</span></button>`;
+  };
+  // The two bars share one scale. The words beside them carry the same facts.
+  const was = c ? Number(m.num) - (d?.value ?? 0) : 0;
+  const bar = (label, value, mine) => `<li class="versus__row${mine ? " is-mine" : ""}"><span>${esc(label)}</span><span class="versus__track" aria-hidden="true"><span style="width:${Math.max(4, Math.round((value / Math.max(was, Number(m.num))) * 100))}%"></span></span><b>${esc(value)} ${esc(m.unit)}</b></li>`;
+  const mine = at && !at.required ? upperFirst(withLabel(at.label)) : "Your version";
+  const costs = [time, ...allergy].filter(Boolean).map((x, i) => (i ? lowerFirst(x) : upperFirst(x))).join(", ");
   return `<div class="float"><button type="button" class="round round--light" data-action="back" data-args="[]" aria-label="Back">${icon("back")}</button>
     <button type="button" class="round round--light" data-action="save" data-args="[]" aria-pressed="${!!saved}" aria-label="${saved ? "Saved" : "Save this version"}" ${blocked ? "disabled" : ""}>${icon(saved ? "bookmark-filled" : "bookmark")}</button></div>
-  <div class="dish${p ? "" : " dish--plain"}">${p ? `<span class="dish__photo" data-initial="${ini(recipe.title)}">${photo(p, { eager: true })}</span>` : ""}${item ? drawing(item, "dish__cut") : ""}</div>
+  <div class="dish${p ? "" : " dish--plain"}">${p ? `<span class="dish__photo" data-initial="${ini(recipe.title)}">${photo(p, { eager: true })}</span>` : ""}${item ? drawing(item, "dish__cut") + (p ? drawing(item, "dish__cut dish__cut--small") : "") : ""}</div>
   <div class="screen screen--recipe">
     <h1 class="h1" tabindex="-1">${esc(recipe.title)}</h1>
     ${status(e.note, "save-status")}
-    ${options.length ? `<div class="switch" role="group" aria-label="Choose a version">${seg("As it is", null, isOriginal)}${(at || isOriginal ? options : options.slice(0, 1)).map((o) => seg(o.label, o.option, o === at)).join("")}${at || isOriginal ? "" : `<button type="button" class="switch__btn" data-action="swaps" data-args="[]" aria-pressed="true">Yours</button>`}</div>` : ""}
+    ${options.length ? `<div class="picks" role="group" aria-label="Choose a version, compared by ${esc(m.words)}">${pick("As it is", null, isOriginal)}${(at || isOriginal ? options : options.slice(0, 1)).map((o) => pick(o.label, o, o === at)).join("")}${at || isOriginal ? "" : `<button type="button" class="pick" data-action="swaps" data-args="[]" aria-pressed="true"><span class="pick__pic">${item ? drawing(item, "pick__cut") : ""}</span><span class="pick__name">Yours</span><span class="pick__num">${esc(m.num)} ${esc(m.unit)}</span></button>`}</div>` : ""}
     ${avoid().length ? flagCallout(derived) : ""}
   </div>
   <section class="panel change${c ? ` is-changed ${fieldClass(item)}` : ""}" id="panel" tabindex="-1" aria-label="${esc(derived.label)}">
-    <p class="panel__num">${bigNumber(m.num, m.unit)}</p>
+    <p class="panel__num">${d ? bigNumber(d.num, m.unit) : bigNumber(m.num, m.unit)}</p>
     <p class="panel__line">${esc(upperFirst(m.words))}</p>
-    ${[[d?.words, time].filter(Boolean).join(", "), ...allergy].filter(Boolean).map((x) => `<p class="panel__line">${esc(upperFirst(x))}</p>`).join("")}
+    ${d ? `<ul class="versus">${bar("As it is", was, false)}${bar(mine, Number(m.num), true)}</ul>` : ""}
+    ${costs ? `<p class="panel__cost">${esc(costs)}</p>` : ""}
     ${check.status === "untested" ? `<p class="panel__line">Not written to be used together: ${esc(check.untested.map(lowerFirst).join("; "))}</p>` : ""}
     ${blocked ? `<p class="panel__line" role="alert">${esc(check.reasons.join(" "))}</p>` : ""}
     <div class="actions">

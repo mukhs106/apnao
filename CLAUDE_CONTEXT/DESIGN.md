@@ -4,57 +4,55 @@ Genre: Data app with cultural warmth.
 World: the kitchen of someone who left home but brought their recipes with them.
 Voice: knowledgeable older sibling who cooks. Specific, direct, never clinical.
 
-This covers the marketing site. The demo has its own colours, in `design/direction.md`.
+This covers the marketing site. The demo has its own colours: see `design/direction.md`.
 
-## Colour palette (sampled from the illustrations)
+## Colour palette (Match Struck — derived from the ingredient illustrations)
 
-| Role | Hex | Sampled from | Used for |
+| Role | Hex | From | Used for |
 |---|---|---|---|
-| Background | `#FAFAF8` | Chosen, not sampled | Page, how it works, form field |
-| Text | `#0F0E0C` | Chosen, not sampled | All text on light and coloured surfaces, including buttons |
-| Primary | `#F16541` | Tomato skin | Buttons, selected tile border and tint |
-| Accent | `#EDB151` | Paneer, shaded side | Hero background, `+7 g` badges |
-| Section surface | `#E38FB9` | Onion, light rings | Waitlist section only |
-| Dark section | `#1A1208` | Chosen, not sampled | Swap section, footer |
-| Text on dark | `#FBF3E4` | Chosen, not sampled | Swap section, footer |
+| Background | `#FAFAF8` | Chosen | Page, how it works, form field |
+| Text | `#0F0E0C` | Chosen | All text on light and coloured surfaces, including buttons |
+| Primary | `#F16541` | Tomato skin | Buttons, selected tile border and its 6% tint |
+| Accent | `#EDB151` | Paneer, shaded side | Hero background (lit from pale `#FAD98F` to `#F08C4E`), `+7 g` badges |
+| Waitlist surface | `#E38FB9` | Onion, light rings | Waitlist section only (lit from `#F6C3DA` to `#D9679A`) |
+| Warm near-white | `#FFF8F2` | Chosen | Swap section, featured swaps |
+| Tile | `#FFFAF5` | Chosen | Swap tiles, with a `#DCCBB8` border |
+| Muted text | `#66625C` | Chosen | Labels, tradeoff lines |
+| Footer | `#1A1208` | Chosen | Footer only, with `#FBF3E4` text |
 
-The two most common colours in each drawing:
+**One dark section only: the footer.** Do not add more.
 
-| Drawing | First | Second |
-|---|---|---|
-| Tomato | `#F16541` | `#E7593B` |
-| Onion | `#A82F72` | `#E38FB9` |
-| Leaf | `#72BC5C` | `#5DA94A` |
-| Paneer | `#FEFDF6` | `#F5D28B` |
-| Tofu | `#F4A851` | `#FEFDF6` |
-
-- The onion's most common colour is a dark magenta. The waitlist uses its second, the light pink, so black text stays easy to read.
-- Paneer's two most common colours are near-white and pale cream. The accent is its most common strong yellow.
-- Text on primary, accent and pink is always near-black, never white.
-
-These replace the earlier Match Struck values (`#8E1014` tiger red, `#F5C500` match yellow).
+Text on primary, accent and pink is always near-black, never white.
 
 ## Typography
-- Headlines/display: Clash Display, bold weight
-- Body/subheadings: Switzer
-- Numbers (data): Clash Display. 32–40px in the swap tiles, always shown as a comparison, never one giant number alone
+- ALL headlines and display: Clash Grotesk, medium or semibold (500, 600). Never bold, never Clash Display
+- Body, subheadings, labels: Switzer. Button labels: Clash Grotesk semibold
+- Data numbers: Clash Grotesk semibold. 36px in the swap tiles, 28–34px on small phones so three fit side by side
 
 ## Spacing
-- Sections: 112px top and bottom on desktop, 64px on mobile (never under 80px and 56px)
-- Every section's content starts at the same left margin
-- Section edges are clean: no gradient fades between them
+- Sections: 80px top and bottom on desktop, 56px on mobile
+- Every section's content starts at the same left margin: 80px on desktop, 24px on mobile
+- Section edges are clean: no gradient fades
 
 ## Illustrations
-- Style: cut-paper ingredient drawings with film even grain: the same fine grain over the whole drawing, never heavier at the edges, no blur
-- Leaf, onion and thali are drawn by `npm run illustrations`. The tomato is still the demo's drawing, with its older, softer shading
+- Style: flat graphic, top-down or straight-on view, clean shapes
+- Texture: film even grain at 10% (keep it within 8–12%). Fine, uniform, never heavier at the edges
+- Never: 3D airbrushed render, gradients inside shapes, drop shadows
+- Exception: the thali keeps the light steel shading it was approved with
+- Colours match the palette: warm reds, pinks, greens, cream, gold
+- `npm run illustrations` draws them all. The strength of their grain is `GRAIN` in `scripts/make-illustrations.mjs`
 - All are placeholders until the hand-drawn versions are ready
-- Line illustrations: thin single-colour lines only, for small UI elements (icons, dividers)
-- Never: flat bold fills, multicolour line work, illustrated scenes
-- The hero background is the onion, enlarged and blurred with film grain on top (`npm run fields`). It is the only blurred background on the site
+
+## Where grain goes
+- Illustrations, the hero, the waitlist, the glow under how it works, and the swap tiles
+- Not on white or near-white sections, other cards or text
+- It is one file, `public/images/grain.svg`: even noise at 12% at most, laid over a soft gradient. Never a vignette, never coarse
+
+- Ingredient drawings (tomato, onion, tofu) belong to swaps and ingredients. The app's home screen uses category line drawings: 1.5px, primary colour, placeholders for now
 
 ## Images
-- Recipe/ingredient cards: macro photography, photo bleeds to card edges
-- Card frame: 3px solid primary (`#F16541`), 10px corner radius
+- Recipe cards: macro photography, photo bleeds to card edges, no white mat
 - Text directly on photo with contrast
+- Food photos must look home-cooked — not studio lit, not restaurant-plated
 
-Inspiration: Indian matchboxes (colour confidence, card frame system), TCM Medicine app (completeness, intentionality), Dippa (bold photography, signature shape).
+Inspiration: Indian matchboxes, TCM Medicine app, Dippa food app.
