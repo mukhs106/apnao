@@ -830,20 +830,31 @@ function screenRecipe(e) {
   const noun = pot.kind === "fixture";
   const missing = ["protein", "fiber", "kcal", "carbs", "fat"].filter((n) => per[n].mid == null);
   const rangeRows = ["protein", "fiber", "kcal", "fat"].map((n) => range(per[n], n) ? `${NUTRIENT_LABEL[n]} ${range(per[n], n)}` : null).filter(Boolean);
-  const seg = (label, option, on) => `<button type="button" class="switch__btn" data-action="choose" data-args="${args([option])}" aria-pressed="${on}">${esc(label)}</button>`;
+  // Each choice shows its ingredient and its own number, so the picker is already the comparison.
+  const pick = (label, o, on) => {
+    const n = metricOf(derive(recipe, o?.target ?? base), e.portions);
+    const picture = o ? (o.item ? drawing(o.item, "pick__cut") : "") : p ? `<span class="pick__dish">${photo(p)}</span>` : `<span class="pick__dish" aria-hidden="true">${esc(ini(recipe.title))}</span>`;
+    return `<button type="button" class="pick" data-action="choose" data-args="${args([o?.option ?? null])}" aria-pressed="${on}"><span class="pick__pic">${picture}</span><span class="pick__name">${esc(label)}</span><span class="pick__num">${esc(n.num)} ${esc(n.unit)}</span></button>`;
+  };
+  // The two bars share one scale. The words beside them carry the same facts.
+  const was = c ? Number(m.num) - (d?.value ?? 0) : 0;
+  const bar = (label, value, mine) => `<li class="versus__row${mine ? " is-mine" : ""}"><span>${esc(label)}</span><span class="versus__track" aria-hidden="true"><span style="width:${Math.max(4, Math.round((value / Math.max(was, Number(m.num))) * 100))}%"></span></span><b>${esc(value)} ${esc(m.unit)}</b></li>`;
+  const mine = at && !at.required ? upperFirst(withLabel(at.label)) : "Your version";
+  const costs = [time, ...allergy].filter(Boolean).map((x, i) => (i ? lowerFirst(x) : upperFirst(x))).join(", ");
   return `<div class="float"><button type="button" class="round round--light" data-action="back" data-args="[]" aria-label="Back">${icon("back")}</button>
     <button type="button" class="round round--light" data-action="save" data-args="[]" aria-pressed="${!!saved}" aria-label="${saved ? "Saved" : "Save this version"}" ${blocked ? "disabled" : ""}>${icon(saved ? "bookmark-filled" : "bookmark")}</button></div>
-  <div class="dish${p ? "" : " dish--plain"}">${p ? `<span class="dish__photo" data-initial="${ini(recipe.title)}">${photo(p, { eager: true })}</span>` : ""}${item ? drawing(item, "dish__cut") : ""}</div>
+  <div class="dish${p ? "" : " dish--plain"}">${p ? `<span class="dish__photo" data-initial="${ini(recipe.title)}">${photo(p, { eager: true })}</span>` : ""}${item ? drawing(item, "dish__cut") + (p ? drawing(item, "dish__cut dish__cut--small") : "") : ""}</div>
   <div class="screen screen--recipe">
     <h1 class="h1" tabindex="-1">${esc(recipe.title)}</h1>
     ${status(e.note, "save-status")}
-    ${options.length ? `<div class="switch" role="group" aria-label="Choose a version">${seg("As it is", null, isOriginal)}${(at || isOriginal ? options : options.slice(0, 1)).map((o) => seg(o.label, o.option, o === at)).join("")}${at || isOriginal ? "" : `<button type="button" class="switch__btn" data-action="swaps" data-args="[]" aria-pressed="true">Yours</button>`}</div>` : ""}
+    ${options.length ? `<div class="picks" role="group" aria-label="Choose a version, compared by ${esc(m.words)}">${pick("As it is", null, isOriginal)}${(at || isOriginal ? options : options.slice(0, 1)).map((o) => pick(o.label, o, o === at)).join("")}${at || isOriginal ? "" : `<button type="button" class="pick" data-action="swaps" data-args="[]" aria-pressed="true"><span class="pick__pic">${item ? drawing(item, "pick__cut") : ""}</span><span class="pick__name">Yours</span><span class="pick__num">${esc(m.num)} ${esc(m.unit)}</span></button>`}</div>` : ""}
     ${avoid().length ? flagCallout(derived) : ""}
   </div>
   <section class="panel change${c ? ` is-changed ${fieldClass(item)}` : ""}" id="panel" tabindex="-1" aria-label="${esc(derived.label)}">
-    <p class="panel__num">${bigNumber(m.num, m.unit)}</p>
+    <p class="panel__num">${d ? bigNumber(d.num, m.unit) : bigNumber(m.num, m.unit)}</p>
     <p class="panel__line">${esc(upperFirst(m.words))}</p>
-    ${[[d?.words, time].filter(Boolean).join(", "), ...allergy].filter(Boolean).map((x) => `<p class="panel__line">${esc(upperFirst(x))}</p>`).join("")}
+    ${d ? `<ul class="versus">${bar("As it is", was, false)}${bar(mine, Number(m.num), true)}</ul>` : ""}
+    ${costs ? `<p class="panel__cost">${esc(costs)}</p>` : ""}
     ${check.status === "untested" ? `<p class="panel__line">Not written to be used together: ${esc(check.untested.map(lowerFirst).join("; "))}</p>` : ""}
     ${blocked ? `<p class="panel__line" role="alert">${esc(check.reasons.join(" "))}</p>` : ""}
     <div class="actions">

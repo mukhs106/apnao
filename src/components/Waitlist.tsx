@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { track } from "../lib/analytics";
-import { cut, illustration } from "../lib/paths";
+import { illustration } from "../lib/paths";
 import { cleanEmail, isEmail, joinWaitlist } from "../lib/waitlist";
 
 const COOLDOWN_MS = 5000;
-const DRAWINGS = [cut("tomato"), illustration("leaf"), illustration("onion")];
+const DRAWINGS = ["tomato", "leaf", "onion"].map(illustration);
 type Status = "idle" | "sending" | "invalid" | "failed" | "joined";
 
 export function Waitlist() {
