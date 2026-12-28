@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { track } from "../lib/analytics";
+import { log, track } from "../lib/analytics";
 import { illustration } from "../lib/paths";
 import { cleanEmail, isEmail, joinWaitlist } from "../lib/waitlist";
 
@@ -50,8 +50,10 @@ export function Waitlist() {
       await joinWaitlist(email);
       setStatus("joined");
       track("waitlist_signup");
+      log("info", "waitlist signup saved");
     } catch {
       setStatus("failed");
+      log("error", "waitlist signup failed");
     }
   }
 
