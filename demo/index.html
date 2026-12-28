@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://api.fontshare.com; font-src https://cdn.fontshare.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Try Apnao — Interactive Demo</title>
   <meta name="description" content="Try the Apnao demo. Pick an Indian dish, choose an ingredient swap, and see how nutrition, quantities and cooking steps change.">
@@ -17,9 +17,11 @@
   <meta name="twitter:title" content="Try Apnao — Interactive Demo">
   <meta name="twitter:description" content="Try the Apnao demo. Pick an Indian dish, choose an ingredient swap, and see how nutrition, quantities and cooking steps change.">
   <meta name="twitter:image" content="https://mukhs106.github.io/apnao/og-image.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&display=swap">
+  <link rel="preconnect" href="https://api.fontshare.com">
+  <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+  <!-- One font per link: Fontshare returns only the first when a link asks for two. -->
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-display@600&amp;display=swap">
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=switzer@400,500&amp;display=swap">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>

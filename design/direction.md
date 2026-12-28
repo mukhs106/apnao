@@ -1,6 +1,6 @@
 # Apnao design direction
 
-Approved boards and screens are in `round-2/`. `round-1/` is kept for history only. Nothing here is built yet: the live site still follows `src/design-language.md`, which this replaces when the redesign is built.
+The app demo (`demo/styles.css`) is built to this. The website now follows `CLAUDE_CONTEXT/DESIGN.md`, so where this file mentions the website, that one wins. Screens in `built/` show the app as it is and the website before that change. `round-1/` and `round-2/` are earlier boards, and `round-3/` holds the grain tests.
 
 ## Idea
 
@@ -13,7 +13,7 @@ The recipe you grew up with, as it was handed to you, with your change on top an
 The page should feel relaxed first, playful second.
 
 - One photo, one colour field, one short line per view.
-- At most one colour field in an app view, apart from the small ingredient tiles.
+- One field per app screen, beside white. On the website, a photo or a white half breaks up the coloured sections.
 - Leave generous empty space around every shape and number.
 - If a view needs more text, move it down the page or onto its own screen.
 
@@ -22,37 +22,45 @@ The page should feel relaxed first, playful second.
 | Name | Hex | Use |
 |---|---|---|
 | Paper | `#FFFFFF` | Page background |
-| Black | `#111111` | All text, buttons and selected states |
-| Haldi | `#FFC24B` | Your change, when it's paneer |
-| Steel | `#A9D5F2` | Your change, when it's tofu. Waitlist |
-| Cream | `#FFF0D2` | The original: "As it is", unchanged cooking steps |
-| Pyaaz | `#F6A5C6` | Welcome, prompts, sprayed colour |
-| Tamatar | `#F47C5D` | Sprayed colour only. Never a button, never a warning |
-| Palak | `#8CCB72` | Sprayed colour, small tiles |
+| Black | `#111111` | All text, buttons, selected states, the phone's body |
+| Cream | `#FFF0D2` | The original: "As it is" and unchanged cooking steps |
+| Haldi | `#FFC64F` | Paneer, and anything golden. Website hero |
+| Steel | `#AED8F3` | Tofu, milk, yogurt and rice. Profile and waitlist |
+| Pyaaz | `#F7ABC9` | Onion. Welcome, and behind the phone on the website |
+| Palak | `#D3E88F` | Leaves and peas |
+| Tamatar | `#F99B7C` | Tomato and meat. Never a button, never a warning |
 
 Secondary text is `#6B6B6B`, on white only. Control backgrounds are `#F1F1F1`. No dark green and no strong red.
 
-## Grain
+## Fields: colour comes from the ingredient
 
-Colour looks airbrushed: solid in the middle, breaking into loose grains at the edge.
+A field is a coloured background. Each is **one flat colour with one ingredient melting into it**: the drawing, blown up, blurred, then sprayed into grain. An onion leaves soft pink rings, a leaf leaves its veins.
 
-- A field is one flat colour with one or two soft sprays entering from opposite corners.
-- Small tiles get one spray.
-- Ingredients are shaded with the same grain. No printed dots.
-- To build it: blur a shape, add fine noise to its transparency, then raise the contrast. Export fields as images for production, because live filters are slow on phones.
+- One ingredient per field. Never two glows from different corners.
+- The ingredient enters from one edge or corner. The rest stays flat, and that is where the headline goes.
+- In a recipe, the field follows your swap: paneer is yellow, tofu blue, palak green. The recipe as written is always flat cream.
+- A cut drawing never sits on a blur of its own colour, or it disappears.
+- The grain is "spray": every pixel is taken from a random point nearby, so edges break into loose grains and flat areas stay clean. Film, brushed and mottled grain were tried and dropped (`round-3/grain-tests.png`).
+- `npm run fields` makes them all from the drawings. Run it after replacing a drawing, and the backgrounds follow. The recipe for each is in `scripts/make-fields.mjs`.
+
+## Clarity
+
+- A phone always has a solid black body, and sits on white or plain grey. Its screen never blends into what is behind it.
+- Buttons over a photo move onto a white bar once the photo has scrolled away.
+- Neighbouring areas never share a colour.
 
 ## Ingredients
 
 - Straight, slightly wrong scissor cuts. No outlines.
 - Two to four flat colours, plus grain shading.
 - An added ingredient overlaps the edge of the photo.
-- Pale ingredients (paneer, tofu) need a photo or a colour behind them, never plain white alone.
-- The shapes in the boards are placeholders for the founder's own drawings.
+- Pale ingredients (rice, paneer, tofu) sit on a photo or a colour. Where they must sit on white, they get a firmer edge (`.cut--pale`).
+- The current drawings are placeholders for the founder's own drawings.
 
 ## Type
 
 - Clash Display 600 for headings and numbers. Switzer 400 and 500 for everything else. Both from Fontshare.
-- The swap number is the largest thing on its screen: about 120px on phones, 300px on desktop.
+- The swap number is the largest thing on its screen: about 112px in the app, 300px on desktop.
 - Hindi is written in Roman letters ("Aaj kya banega?"). No Devanagari.
 
 ## Shape
@@ -63,7 +71,7 @@ Colour looks airbrushed: solid in the middle, breaking into loose grains at the 
 
 ## Meaning
 
-- Colour marks your change. The original stays cream or white, and is never shown as the worse choice.
+- In a recipe, colour marks your change. The original stays cream, and is never shown as the worse choice.
 - Always show the cost with the gain: extra time and any allergen it adds.
 - Protein and time figures come from the demo's engine and are labelled as estimates.
 
