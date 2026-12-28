@@ -30,7 +30,7 @@ Open http://localhost:5173/apnao/. Demo checkpoints have their own links: `/apna
 
 ### Analytics
 
-PostHog receives two events, `waitlist_form_viewed` and `waitlist_signup`. It sets no cookies. Without a real `VITE_POSTHOG_KEY`, it never loads. The live site reads that key from a repository variable. An EU project also needs its address changed in `index.html`'s Content Security Policy.
+PostHog receives four events: `waitlist_form_viewed`, `waitlist_signup`, `demo_link_clicked` and `how_it_works_step_selected`. It also gets errors, and a log line when a signup saves or fails. No emails are sent, and it sets no cookies. Without a real `VITE_POSTHOG_KEY`, it never loads. The live site reads that key from a repository variable or secret. An EU project also needs its address changed in `index.html`'s Content Security Policy.
 
 ### Waitlist
 

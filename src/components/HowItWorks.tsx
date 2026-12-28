@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { track } from "../lib/analytics";
 import { DEMO_URL, screenshot } from "../lib/paths";
 
 const icon = (paths: ReactNode) => (
@@ -33,14 +34,14 @@ export function HowItWorks() {
           <ol className="steps">
             {STEPS.map((s, i) => (
               <li key={s.action} className={i < at ? "is-done" : i === at ? "is-on" : ""}>
-                <button type="button" onClick={() => setAt(i)} aria-current={i === at ? "step" : undefined}>
+                <button type="button" onClick={() => { setAt(i); track("how_it_works_step_selected", { step: s.action, position: i + 1 }); }} aria-current={i === at ? "step" : undefined}>
                   <span className="steps__icon">{s.icon}</span>
                   <span className="steps__text"><span className="steps__action">{s.action}</span><span>{s.result}</span></span>
                 </button>
               </li>
             ))}
           </ol>
-          <a className="button" href={DEMO_URL}>Try the demo</a>
+          <a className="button" href={DEMO_URL} onClick={() => track("demo_link_clicked", { location: "how_it_works" })}>Try the demo</a>
         </div>
         <div className="phone">
           <img key={step.image} src={screenshot(step.image)} alt={step.alt} width={784} height={1696} loading="lazy" />
