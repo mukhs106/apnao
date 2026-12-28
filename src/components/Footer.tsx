@@ -1,3 +1,4 @@
+import { track } from "../lib/analytics";
 import { DEMO_URL } from "../lib/paths";
 
 // Placeholders: replace both before launch.
@@ -11,7 +12,7 @@ export function Footer() {
         <p className="wordmark">Apnao</p>
         <nav aria-label="Footer">
           <ul className="links">
-            <li><a href={DEMO_URL}>Demo</a></li>
+            <li><a href={DEMO_URL} onClick={() => track("demo_link_clicked", { location: "footer" })}>Demo</a></li>
             <li><a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">Instagram</a></li>
             <li><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></li>
           </ul>
