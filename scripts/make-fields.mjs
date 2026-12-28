@@ -1,18 +1,17 @@
 /* global Image, OffscreenCanvas, ImageData, document -- draw() runs in the browser page */
-// Makes the colour backgrounds ("fields") in public/demo/assets/images/fields/.
-// Each is a flat colour with one ingredient drawing blown up, blurred and sprayed into grain.
-// Run `npm run fields` after replacing a drawing in ../cut, so the backgrounds follow it.
-// Needs Google Chrome, which does the drawing. Set CHROME to its path if it isn't found.
-import { spawn } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+// Makes the coloured backgrounds ("fields"): a flat colour with one ingredient drawing blown up,
+// blurred and turned to grain. The demo's use its own drawings and a loose "spray" grain. The
+// website's use its own illustrations and an even "film" grain.
+// Run `npm run fields` after replacing a drawing, so the backgrounds follow it.
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { withChrome } from "./chrome.mjs";
 
-const IMAGES = new URL("../public/demo/assets/images/", import.meta.url).pathname;
-const CHROME = process.env.CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const PUBLIC = new URL("../public/", import.meta.url).pathname;
+const DEMO = { from: `${PUBLIC}demo/assets/images/cut/`, to: `${PUBLIC}demo/assets/images/fields/` };
+const SITE = { from: `${PUBLIC}images/illustrations/`, to: `${PUBLIC}images/fields/`, film: 22 };
 
 const HALDI = "#ffc64f", PINK = "#f7abc9", STEEL = "#aed8f3", CREAM = "#fff0d2", LIME = "#d3e88f", CORAL = "#f99b7c";
-const TALL = [430, 900], WIDE = [1440, 840], HALF = [780, 840], TILE = [240, 240];
+const TALL = [430, 900], HALF = [780, 840], TILE = [240, 240];
 // x and y are where the ingredient's centre sits (0 to 1), size is relative to the longer side.
 const put = (name, x, y, size, rot = 0, blur = 26, reach = 46) => ({ name, x, y, size, rot, blur, reach });
 const FIELDS = {
@@ -32,20 +31,18 @@ const FIELDS = {
   "tile-onion": [TILE, STEEL, put("onion", 1.08, -0.05, 1.6, 0, 14, 32)],
   "tile-leaf": [TILE, HALDI, put("spinach", 1.05, 0.08, 1.7, 200, 24, 44)],
   "tile-chana": [TILE, PINK, put("chickpeas", 1.05, -0.02, 1.7, 20, 26, 44)],
-  // Website
-  "site-hero": [HALF, HALDI, put("onion", 1.04, -0.04, 1.16, 0, 34, 80)],
-  "site-tofu": [WIDE, STEEL, put("tofu", 1.0, 0.75, 1.15, 0, 76, 130)],
-  "site-paneer": [WIDE, HALDI, put("paneer", 1.0, 0.82, 1.05, 14, 80, 130)],
-  "site-onion": [HALF, PINK, put("onion", 0.0, 1.0, 1.5, 0, 38, 90)],
-  "site-waitlist": [WIDE, STEEL, put("spinach", 1.0, 0.02, 0.92, 215, 56, 120)],
+};
+// Colours sampled from the illustrations: see CLAUDE_CONTEXT/DESIGN.md
+const SITE_FIELDS = {
+  hero: [HALF, "#edb151", put("onion", 1.1, -0.1, 0.92, 0, 40)],
 };
 
-/** Runs in the page. Every pixel is taken from a random nearby point, so edges break into loose grain. */
-async function draw({ w, h, base, src, x, y, size, rot, blur, reach }) {
+/** Runs in the page. Spray takes every pixel from a random nearby point; film adds the same fine noise everywhere. */
+async function draw({ w, h, base, src, x, y, size, rot, blur, reach, film }) {
   const image = new Image();
   image.src = src;
   await image.decode();
-  const pad = blur * 2 + reach * 2, W = w + pad * 2, H = h + pad * 2;
+  const pad = Math.ceil(blur * 2 + reach * 2), W = w + pad * 2, H = h + pad * 2;
   const ctx = new OffscreenCanvas(W, H).getContext("2d");
   ctx.fillStyle = base;
   ctx.fillRect(0, 0, W, H);
@@ -58,6 +55,12 @@ async function draw({ w, h, base, src, x, y, size, rot, blur, reach }) {
   let seed = 7; // the same grain every run
   const random = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
   for (let py = 0; py < h; py++) for (let px = 0; px < w; px++) {
+    if (film) {
+      const i = ((py + pad) * W + px + pad) * 4, o = (py * w + px) * 4, n = (random() + random() - 1) * film;
+      for (let c = 0; c < 3; c++) out.data[o + c] = Math.max(0, Math.min(255, from[i + c] + n));
+      out.data[o + 3] = 255;
+      continue;
+    }
     const angle = random() * 2 * Math.PI, r = reach * 0.45 * Math.sqrt(-2 * Math.log(1 - random() * 0.985));
     const i = (Math.round(py + pad + Math.sin(angle) * r) * W + Math.round(px + pad + Math.cos(angle) * r)) * 4, o = (py * w + px) * 4;
     out.data[o] = from[i]; out.data[o + 1] = from[i + 1]; out.data[o + 2] = from[i + 2]; out.data[o + 3] = 255;
@@ -67,30 +70,15 @@ async function draw({ w, h, base, src, x, y, size, rot, blur, reach }) {
   return canvas.toDataURL("image/webp", 0.82);
 }
 
-const profile = mkdtempSync(join(tmpdir(), "fields-"));
-const chrome = spawn(CHROME, ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run", "about:blank"]);
-try {
-  const port = await new Promise((resolve, reject) => {
-    chrome.on("error", reject);
-    chrome.stderr.on("data", (d) => { const m = /127\.0\.0\.1:(\d+)/.exec(d); if (m) resolve(m[1]); });
-  });
-  const page = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((t) => t.type === "page");
-  const ws = new WebSocket(page.webSocketDebuggerUrl);
-  await new Promise((resolve) => { ws.onopen = resolve; });
-  const run = (expression) => new Promise((resolve, reject) => {
-    ws.onmessage = (m) => { const r = JSON.parse(m.data).result; r.exceptionDetails ? reject(new Error(r.exceptionDetails.exception.description)) : resolve(r.result.value); };
-    ws.send(JSON.stringify({ id: 1, method: "Runtime.evaluate", params: { expression, awaitPromise: true, returnByValue: true } }));
-  });
-  mkdirSync(`${IMAGES}fields`, { recursive: true });
-  for (const [file, [[w, h], base, { name, ...at }]] of Object.entries(FIELDS)) {
-    const src = `data:image/webp;base64,${readFileSync(`${IMAGES}cut/${name}.webp`, "base64")}`;
-    const url = await run(`(${draw})(${JSON.stringify({ w, h, base, src, ...at })})`);
-    const data = Buffer.from(url.split(",")[1], "base64");
-    writeFileSync(`${IMAGES}fields/${file}.webp`, data);
-    console.log(`${file} ${Math.round(data.length / 1024)} KB`);
+await withChrome(async (run) => {
+  for (const [set, fields] of [[DEMO, FIELDS], [SITE, SITE_FIELDS]]) {
+    mkdirSync(set.to, { recursive: true });
+    for (const [file, [[w, h], base, { name, ...at }]] of Object.entries(fields)) {
+      const src = `data:image/webp;base64,${readFileSync(`${set.from}${name}.webp`, "base64")}`;
+      const url = await run(`(${draw})(${JSON.stringify({ w, h, base, src, ...at, film: set.film })})`);
+      const data = Buffer.from(url.split(",")[1], "base64");
+      writeFileSync(`${set.to}${file}.webp`, data);
+      console.log(`${file} ${Math.round(data.length / 1024)} KB`);
+    }
   }
-  ws.close();
-} finally {
-  await new Promise((resolve) => { chrome.on("exit", resolve); chrome.kill(); });
-  rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
-}
+});

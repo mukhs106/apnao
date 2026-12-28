@@ -1,73 +1,33 @@
-import { useEffect, useRef, useState } from "react";
-import { cut } from "../lib/paths";
-import { RollingNumber } from "./RollingNumber";
+import { useState } from "react";
 
 // The demo's own estimates for chana masala, per serving, rice included. Swap ids: cm-tofu, cm-paneer.
 const OPTIONS = [
-  { id: "plain", label: "As it is", protein: 16, change: "Ready in 45 minutes.", drawing: "chickpeas" },
-  { id: "tofu", label: "Tofu", protein: 23, change: "7 g more, 15 minutes longer. Adds soy.", drawing: "tofu" },
-  { id: "paneer", label: "Paneer", protein: 25, change: "9 g more, 3 minutes longer. Adds dairy.", drawing: "paneer" },
+  { id: "plain", label: "As it is", protein: 16, delta: null, tradeoff: "45 min in all", context: "As it is, a serving gives you 16 g of protein. It takes 45 minutes." },
+  { id: "tofu", label: "Tofu", protein: 23, delta: 7, tradeoff: "15 min longer, adds soy", context: "Tofu gets you 7 g closer to your protein goal. It takes 15 minutes longer." },
+  { id: "paneer", label: "Paneer", protein: 25, delta: 9, tradeoff: "3 min longer, adds dairy", context: "Paneer gets you 9 g closer to your protein goal. It takes 3 minutes longer." },
 ] as const;
-const PLAIN = OPTIONS[0];
-const TOFU = OPTIONS[1];
 
 export function Swap() {
-  const [option, setOption] = useState<(typeof OPTIONS)[number]>(PLAIN);
-  const [chosen, setChosen] = useState(false);
-  const numberRef = useRef<HTMLParagraphElement>(null);
-
-  // The first time the number is fully in view, it rolls to the tofu version to show what the buttons do.
-  useEffect(() => {
-    if (chosen) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry?.isIntersecting) return;
-        observer.disconnect();
-        setOption(TOFU);
-      },
-      { threshold: 1, rootMargin: "0px 0px -15% 0px" },
-    );
-    observer.observe(numberRef.current!);
-    return () => observer.disconnect();
-  }, [chosen]);
+  const [option, setOption] = useState<(typeof OPTIONS)[number]>(OPTIONS[2]);
 
   return (
-    <section className={`swap swap--${option.id}`} aria-labelledby="swap-title">
-      <div className="wrap swap__inner">
+    <section className="swap" aria-labelledby="swap-title">
+      <div className="wrap">
         <h2 id="swap-title">Your chana masala</h2>
-        <fieldset className="choices">
-          <legend className="visually-hidden">Choose a version</legend>
+        <fieldset className="tiles">
+          <legend className="visually-hidden">Compare protein a serving</legend>
           {OPTIONS.map((o) => (
-            <label className="choice" key={o.id}>
-              <input
-                className="visually-hidden"
-                type="radio"
-                name="swap"
-                checked={o.id === option.id}
-                onChange={() => {
-                  setChosen(true);
-                  setOption(o);
-                }}
-              />
-              {o.label}
+            <label className="tile" key={o.id}>
+              <input className="visually-hidden" type="radio" name="swap" checked={o === option} onChange={() => setOption(o)} />
+              <span className="tile__name">{o.label}</span>
+              <span className="tile__protein">{o.protein} g<span className="visually-hidden"> protein</span></span>
+              {o.delta ? <span className="badge">+{o.delta} g</span> : <span className="badge badge--none" aria-hidden="true">—</span>}
+              <span className="tile__tradeoff">{o.tradeoff}</span>
             </label>
           ))}
         </fieldset>
-        {/* Announced only once the visitor picks something. */}
-        <div aria-live={chosen ? "polite" : "off"} aria-atomic="true">
-          <p className="swap__number" ref={numberRef}>
-            <span className="visually-hidden">{option.protein} g</span>
-            <RollingNumber value={option.protein} />
-            <span aria-hidden="true">g</span>
-          </p>
-          <p className="lead">protein a serving. <span className="line">{option.change}</span></p>
-        </div>
-        <p className="note">Estimates, with rice.</p>
-        {/* The key restarts the landing animation for each new ingredient. */}
-        <div className="swap__cuts" key={option.id} aria-hidden="true">
-          <img src={cut(option.drawing)} alt="" width={480} height={480} />
-          <img src={cut(option.drawing)} alt="" width={480} height={480} />
-        </div>
+        <p className="lead swap__context" aria-live="polite">{option.context}</p>
+        <p className="note">Protein a serving. Estimates, with rice.</p>
       </div>
     </section>
   );

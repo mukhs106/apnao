@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { track } from "../lib/analytics";
-import { cut } from "../lib/paths";
+import { cut, illustration } from "../lib/paths";
 import { cleanEmail, isEmail, joinWaitlist } from "../lib/waitlist";
 
 const COOLDOWN_MS = 5000;
-/** Placed around the form, in this order: top left, bottom right, bottom left. The blurred leaf fills the top right. */
-const DRAWINGS = ["tomato", "onion", "chickpeas"];
+const DRAWINGS = [cut("tomato"), illustration("leaf"), illustration("onion")];
 type Status = "idle" | "sending" | "invalid" | "failed" | "joined";
 
 export function Waitlist() {
@@ -60,8 +59,9 @@ export function Waitlist() {
     <section className="waitlist" id="waitlist" aria-labelledby="waitlist-title" ref={sectionRef}>
       <div className="wrap waitlist__inner">
         <div className="waitlist__cuts" aria-hidden="true">
-          {DRAWINGS.map((name) => <img key={name} src={cut(name)} alt="" width={480} height={480} loading="lazy" />)}
+          {DRAWINGS.map((src) => <img key={src} src={src} alt="" width={480} height={480} loading="lazy" />)}
         </div>
+        <div className="waitlist__text">
         <h2 id="waitlist-title">{status === "joined" ? "You're on the list" : "Be first to cook with Apnao"}</h2>
         {status !== "joined" && (
           <form className="form" onSubmit={handleSubmit} noValidate>
@@ -87,6 +87,7 @@ export function Waitlist() {
         <div role="status">
           {status === "joined" && <p className="lead">We'll email you when Apnao is ready to cook with.</p>}
           {status === "failed" && <p className="error">Something went wrong. Please try again.</p>}
+        </div>
         </div>
       </div>
     </section>

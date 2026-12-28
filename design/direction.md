@@ -1,6 +1,6 @@
 # Apnao design direction
 
-The website (`src/site.css`) and the app demo (`demo/styles.css`) are built to this. Screens of the build are in `built/`. `round-1/` and `round-2/` are earlier boards, and `round-3/` holds the grain tests.
+The app demo (`demo/styles.css`) is built to this. The website now follows `CLAUDE_CONTEXT/DESIGN.md`, so where this file mentions the website, that one wins. Screens in `built/` show the app as it is and the website before that change. `round-1/` and `round-2/` are earlier boards, and `round-3/` holds the grain tests.
 
 ## Idea
 

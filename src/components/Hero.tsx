@@ -1,4 +1,4 @@
-import { cut, photo } from "../lib/paths";
+import { illustration, photo } from "../lib/paths";
 
 export function Hero() {
   return (
@@ -8,6 +8,7 @@ export function Hero() {
         <p className="lead">See what changes when you swap an ingredient, before you cook it.</p>
         <a className="button" href="#waitlist">Join the waitlist</a>
       </div>
+      <img className="hero__thali" src={illustration("thali")} alt="" width={640} height={640} />
       <div className="hero__dish">
         <img
           className="hero__photo"
@@ -17,8 +18,6 @@ export function Hero() {
           height={720}
           fetchPriority="high"
         />
-        <img className="hero__cut hero__cut--big" src={cut("paneer")} alt="" width={480} height={480} />
-        <img className="hero__cut hero__cut--small" src={cut("paneer")} alt="" width={480} height={480} />
       </div>
     </section>
   );
